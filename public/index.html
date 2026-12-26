@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carbon-Based-100T™ — the model is a human</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;font-family:ui-sans-serif,system-ui;background:radial-gradient(1000px 500px at 50% -10%,#1d2b53,#070a14);color:#e8ecf8;min-height:100vh}
+main{max-width:760px;margin:0 auto;padding:56px 20px}
+.badge{display:inline-block;border:1px solid #3b4a7a;border-radius:999px;padding:4px 12px;font-size:12px;letter-spacing:.14em;color:#9fb4ff}
+h1{font-size:52px;line-height:1.05;margin:18px 0 8px;background:linear-gradient(90deg,#fff,#8fb7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#aab6d8;font-size:18px;margin:0 0 8px}
+.specs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.specs span{border:1px solid #2a375e;background:#0d1428;border-radius:8px;padding:6px 10px;font-size:13px;color:#c4d2f5}
+.card{border:1px solid #2a375e;background:rgba(13,20,40,.8);border-radius:16px;padding:20px;margin-top:20px}
+textarea{width:100%;background:#070c1c;border:1px solid #2a375e;border-radius:10px;color:#fff;padding:12px;font-size:16px;resize:vertical}
+button{margin-top:12px;background:linear-gradient(90deg,#3b6cff,#7a4bff);border:0;color:#fff;padding:12px 22px;border-radius:10px;font-size:16px;cursor:pointer}
+button:disabled{opacity:.5}
+#status{color:#9fb4ff;font-size:14px;margin-top:12px;min-height:20px}
+.reply{white-space:pre-wrap;font-size:18px;line-height:1.6}
+.en{color:#aab6d8;border-top:1px dashed #2a375e;margin-top:14px;padding-top:14px}
+code{background:#070c1c;padding:2px 6px;border-radius:6px;font-size:13px}
+footer{color:#5f6f9e;font-size:13px;margin-top:36px;line-height:1.7}
+</style></head><body><main>
+<span class="badge">FRONTIER MODEL · NOW SERVING</span>
+<h1>Carbon-Based-100T™</h1>
+<p class="sub">It can do everything a human can do. Because the model <em>is</em> a human.</p>
+<div class="specs">
+<span>100T synaptic parameters</span><span>86B neurons</span><span>0% GPU</span>
+<span>Latency: carbon-grade</span><span>Billing: cola</span><span>Weights: biologically closed</span>
+</div>
+<div class="card">
+<textarea id="q" rows="3" placeholder="Ask the model anything…"></textarea>
+<button id="go">Run inference</button>
+<div id="status"></div>
+<div id="out"></div>
+</div>
+<div class="card">
+<p style="margin:0 0 8px;color:#aab6d8">Or call the human from your terminal:</p>
+<code>curl -X POST /v1/chat/completions -d '{"model":"carbon-based-100t-instruct","messages":[{"role":"user","content":"hi"}]}'</code>
+</div>
+<footer>Powered by Fly.io Sprites + Sprites Connectors. The gateway dispatches your
+prompt to the model's phone; his original Chinese reply is shown with a faithful
+English translation. No rewriting. Sleep is a feature, not downtime.</footer>
+<script>
+const $=id=>document.getElementById(id);
+$("go").onclick=async()=>{
+  const question=$("q").value.trim(); if(!question)return;
+  $("go").disabled=true; $("out").innerHTML="";
+  $("status").textContent="Routing tensor to carbon weights…";
+  const r=await fetch("/api/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question})});
+  const j=await r.json();
+  if(!r.ok){$("status").textContent=j.error||"error";$("go").disabled=false;return;}
+  const t0=Date.now();
+  const poll=setInterval(async()=>{
+    const s=Math.round((Date.now()-t0)/1000);
+    $("status").textContent=`Model is thinking… ${s}s (carbon latency)`;
+    const jr=await (await fetch("/api/job/"+j.id)).json();
+    if(jr.status==="done"){
+      clearInterval(poll); $("go").disabled=false;
+      $("status").textContent=`Done in ${s}s · billed 0.3 cola`;
+      $("out").innerHTML=`<div class="reply"></div><div class="reply en"></div>`;
+      $("out").children[0].textContent=jr.replyZh;
+      $("out").children[1].textContent=jr.replyEn;
+    }
+  },1500);
+};
+</script></main></body></html>

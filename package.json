@@ -1,0 +1,1 @@
+{"name":"carbon-based-100t","version":"0.1.0","type":"module","scripts":{"start":"node server.js"},"engines":{"node":">=18"}}
