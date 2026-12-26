@@ -118,4 +118,34 @@ const server = createServer(async (req, res) => {
   }
   json(res, 404, { error: "not found" });
 });
+
+// Poll Discord for the human's replies (no webhook needed).
+let lastSeenId = null;
+async function pollDiscord() {
+  if (!DISCORD_TOKEN || !DISCORD_CHANNEL) return;
+  try {
+    const r = await fetch(`https://discord.com/api/v10/channels/${DISCORD_CHANNEL}/messages?limit=10`, {
+      headers: { Authorization: `Bot ${DISCORD_TOKEN}` },
+    });
+    if (!r.ok) return;
+    const msgs = await r.json();
+    for (const m of msgs.reverse()) {
+      if (lastSeenId && BigInt(m.id) <= BigInt(lastSeenId)) continue;
+      lastSeenId = m.id;
+      if (m.author?.bot) continue;
+      const text = (m.content || "").trim();
+      if (!text) continue;
+      if (text === "/pause") { paused = true; continue; }
+      if (text === "/resume") { paused = false; continue; }
+      const waiting = [...jobs.values()].filter(j => j.status === "waiting").sort((a,b)=>a.createdAt-b.createdAt)[0];
+      if (waiting) {
+        waiting.replyZh = text;
+        waiting.replyEn = await translate(text);
+        waiting.status = "done";
+      }
+    }
+  } catch (e) { console.error("discord poll failed", e.message); }
+}
+setInterval(pollDiscord, 2000);
+
 server.listen(PORT, () => console.log(`Carbon-Based-100T gateway on :${PORT}`));
