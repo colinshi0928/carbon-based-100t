@@ -7,17 +7,19 @@ import { readFile } from "node:fs/promises";
 const PORT = process.env.PORT || 8080;
 const DISCORD_TOKEN = process.env.DISCORD_BOT_TOKEN || "";
 const DISCORD_CHANNEL = process.env.DISCORD_CHANNEL_ID || "";
+const DISCORD_API_BASE = (process.env.DISCORD_API_BASE || "https://discord.com/api/v10").replace(/\/$/, "");
+const USING_SPRITE_GATEWAY = DISCORD_API_BASE.includes('sprite.internal');
 const MODEL_TOKEN = process.env.MODEL_TOKEN || ""; // guards /api/reply
 const jobs = new Map(); // id -> {id, question, status, replyZh, replyEn, createdAt}
 let paused = false;
 
 async function dispatchToModel(job) {
-  if (!DISCORD_TOKEN || !DISCORD_CHANNEL) return; // local dev: job waits in queue
+  if ((!DISCORD_TOKEN && !USING_SPRITE_GATEWAY) || !DISCORD_CHANNEL) return; // local dev: job waits in queue
   try {
-    await fetch(`https://discord.com/api/v10/channels/${DISCORD_CHANNEL}/messages`, {
+    await fetch(`${DISCORD_API_BASE}/channels/${DISCORD_CHANNEL}/messages`, {
       method: "POST",
-      headers: { Authorization: `Bot ${DISCORD_TOKEN}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ content: `🧠 New inference request \`${job.id.slice(0, 8)}\`\n> ${job.question}\nReply in this channel to answer.` }),
+      headers: { ...(DISCORD_TOKEN ? { Authorization: `Bot ${DISCORD_TOKEN}` } : {}), 'User-Agent': 'CarbonBased100T (https://github.com/colinshi0928/carbon-based-100t, 1.0)', "Content-Type": "application/json" },
+      body: JSON.stringify({ allowed_mentions: { parse: [] }, content: `🧠 New inference request \`${job.id.slice(0, 8)}\`\n> ${job.question}\nReply in this channel to answer.` }),
     });
   } catch (e) { console.error("discord dispatch failed", e.message); }
 }
@@ -122,10 +124,10 @@ const server = createServer(async (req, res) => {
 // Poll Discord for the human's replies (no webhook needed).
 let lastSeenId = null;
 async function pollDiscord() {
-  if (!DISCORD_TOKEN || !DISCORD_CHANNEL) return;
+  if ((!DISCORD_TOKEN && !USING_SPRITE_GATEWAY) || !DISCORD_CHANNEL) return;
   try {
-    const r = await fetch(`https://discord.com/api/v10/channels/${DISCORD_CHANNEL}/messages?limit=10`, {
-      headers: { Authorization: `Bot ${DISCORD_TOKEN}` },
+    const r = await fetch(`${DISCORD_API_BASE}/channels/${DISCORD_CHANNEL}/messages?limit=10`, {
+      headers: { ...(DISCORD_TOKEN ? { Authorization: `Bot ${DISCORD_TOKEN}` } : {}), 'User-Agent': 'CarbonBased100T (https://github.com/colinshi0928/carbon-based-100t, 1.0)' },
     });
     if (!r.ok) return;
     const msgs = await r.json();
