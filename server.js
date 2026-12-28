@@ -2,7 +2,10 @@
 // The model is a human. This server only dispatches, orchestrates permissions, and displays.
 import { createServer } from "node:http";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const PORT = Number(process.env.PORT || 8080);
 const DISCORD_API_BASE_RAW = (process.env.DISCORD_API_BASE || "").trim();
@@ -17,7 +20,13 @@ const OPERATOR_TOKEN = ENV_OPERATOR_TOKEN || randomBytes(18).toString("base64url
 const OPERATOR_TOKEN_GENERATED = !ENV_OPERATOR_TOKEN;
 
 const SERVER_STARTED_AT = Date.now();
-const MAX_BODY_BYTES = 1024 * 1024; // 1 MB
+const MAX_BODY_BYTES = 1024 * 1024; // 1 MB for ordinary JSON APIs
+const MAX_ATTACHMENT_BODY_BYTES = 32 * 1024 * 1024; // base64 expands payloads
+const MAX_ATTACHMENTS = 5;
+const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+const MAX_ATTACHMENTS_TOTAL_BYTES = 20 * 1024 * 1024;
+const APP_DIR = path.dirname(fileURLToPath(import.meta.url));
+const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(APP_DIR, "uploads");
 const MAX_HISTORY = 50;
 
 const STATUS_CATALOG = [
@@ -428,8 +437,8 @@ async function dispatchToModel(job) {
 }
 
 async function translate(zh) {
-  // Faithful translation only. Uses OpenRouter if configured (via Sprites
-  // Connector in production, key never lives on the Sprite), else placeholder.
+  // Faithful translation only. Production uses DeepSeek's official
+  // OpenAI-compatible API; its key is in the Sprite service environment.
   const key = process.env.OPENROUTER_API_KEY;
   if (!key) return "(translation pending)";
   try {
@@ -455,10 +464,108 @@ async function translate(zh) {
   }
 }
 
-async function completeJob(job, replyText, answeredBy) {
-  const clean = replyText.trim();
+
+const INLINE_IMAGE_TYPES = new Map([
+  [".png", "image/png"], [".jpg", "image/jpeg"], [".jpeg", "image/jpeg"],
+  [".gif", "image/gif"], [".webp", "image/webp"], [".avif", "image/avif"],
+]);
+const SAFE_DOWNLOAD_TYPES = new Map([
+  [".pdf", "application/pdf"], [".txt", "text/plain; charset=utf-8"],
+  [".md", "text/markdown; charset=utf-8"], [".csv", "text/csv; charset=utf-8"],
+  [".json", "application/json"], [".zip", "application/zip"],
+  [".mp3", "audio/mpeg"], [".wav", "audio/wav"], [".m4a", "audio/mp4"],
+  [".mp4", "video/mp4"], [".webm", "video/webm"], [".mov", "video/quicktime"],
+  [".doc", "application/msword"],
+  [".docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+  [".xls", "application/vnd.ms-excel"],
+  [".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
+  [".ppt", "application/vnd.ms-powerpoint"],
+  [".pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation"],
+]);
+const BLOCKED_EXTENSIONS = new Set([".html",".htm",".svg",".js",".mjs",".cjs",".sh",".bash",".exe",".dll",".so",".dylib",".bat",".cmd",".ps1",".php",".py",".rb",".pl",".jar",".com",".msi",".app",".dmg"]);
+
+function attachmentError(message, statusCode = 400) {
+  const err = new Error(message);
+  err.statusCode = statusCode;
+  err.publicMessage = message;
+  return err;
+}
+
+function safeDisplayName(raw) {
+  const base = path.basename(String(raw || "file")).replace(/[\u0000-\u001f\u007f]/g, "").trim();
+  return (base || "file").slice(0, 180);
+}
+
+async function saveAttachments(rawAttachments) {
+  if (rawAttachments == null) return [];
+  if (!Array.isArray(rawAttachments)) throw attachmentError("attachments must be an array");
+  if (rawAttachments.length > MAX_ATTACHMENTS) throw attachmentError(`at most ${MAX_ATTACHMENTS} attachments per reply`);
+  const prepared = [];
+  let total = 0;
+  for (const item of rawAttachments) {
+    const name = safeDisplayName(item?.name);
+    const ext = path.extname(name).toLowerCase();
+    if (!ext || BLOCKED_EXTENSIONS.has(ext)) throw attachmentError(`file type not allowed: ${name}`);
+    const isImage = INLINE_IMAGE_TYPES.has(ext);
+    if (!isImage && !SAFE_DOWNLOAD_TYPES.has(ext)) throw attachmentError(`file type not allowed: ${name}`);
+    if (typeof item?.dataBase64 !== "string" || !item.dataBase64) throw attachmentError(`missing file data: ${name}`);
+    const compact = item.dataBase64.replace(/\s/g, "");
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(compact) || compact.length % 4 === 1) throw attachmentError(`invalid file data: ${name}`);
+    const data = Buffer.from(compact, "base64");
+    if (!data.length) throw attachmentError(`empty file: ${name}`);
+    if (data.length > MAX_ATTACHMENT_BYTES) throw attachmentError(`file too large (max 10 MB): ${name}`, 413);
+    total += data.length;
+    if (total > MAX_ATTACHMENTS_TOTAL_BYTES) throw attachmentError("attachments too large (max 20 MB total)", 413);
+    prepared.push({ name, ext, data, isImage });
+  }
+  await mkdir(UPLOAD_DIR, { recursive: true });
+  const saved = [];
+  for (const item of prepared) {
+    const id = randomUUID();
+    const storedName = `${id}${item.ext}`;
+    const meta = {
+      id,
+      name: item.name,
+      size: item.data.length,
+      kind: item.isImage ? "image" : "file",
+      contentType: item.isImage ? INLINE_IMAGE_TYPES.get(item.ext) : SAFE_DOWNLOAD_TYPES.get(item.ext),
+      storedName,
+      createdAt: Date.now(),
+    };
+    await writeFile(path.join(UPLOAD_DIR, storedName), item.data, { flag: "wx", mode: 0o644 });
+    await writeFile(path.join(UPLOAD_DIR, `${id}.json`), JSON.stringify(meta), { flag: "wx", mode: 0o644 });
+    saved.push({ id, name: meta.name, size: meta.size, kind: meta.kind, contentType: meta.contentType, url: `/uploads/${id}` });
+  }
+  return saved;
+}
+
+async function serveUpload(res, id) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return json(res, 404, { error: "not found" });
+  let meta;
+  try { meta = JSON.parse(await readFile(path.join(UPLOAD_DIR, `${id}.json`), "utf8")); }
+  catch { return json(res, 404, { error: "not found" }); }
+  if (meta.id !== id || path.basename(meta.storedName || "") !== meta.storedName) return json(res, 404, { error: "not found" });
+  const filePath = path.join(UPLOAD_DIR, meta.storedName);
+  let info;
+  try { info = await stat(filePath); } catch { return json(res, 404, { error: "not found" }); }
+  const disposition = meta.kind === "image" ? "inline" : "attachment";
+  const fallbackName = meta.name.replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "_") || "file";
+  res.writeHead(200, {
+    "Content-Type": meta.contentType || "application/octet-stream",
+    "Content-Length": info.size,
+    "Content-Disposition": `${disposition}; filename="${fallbackName}"; filename*=UTF-8''${encodeURIComponent(meta.name)}`,
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "sandbox",
+    "Cache-Control": "private, max-age=31536000, immutable",
+  });
+  createReadStream(filePath).pipe(res);
+}
+
+async function completeJob(job, replyText, answeredBy, attachments = []) {
+  const clean = (replyText || "").trim();
   job.replyZh = clean;
-  job.replyEn = await translate(clean);
+  job.replyEn = clean ? await translate(clean) : "";
+  job.attachments = attachments;
   job.status = "done";
   job.answeredAt = Date.now();
   job.answeredBy = answeredBy;
@@ -482,12 +589,12 @@ async function sendHtml(res, relativePath) {
   res.end(html);
 }
 
-async function body(req) {
+async function body(req, maxBytes = MAX_BODY_BYTES) {
   let bytes = 0;
   const chunks = [];
   for await (const c of req) {
     bytes += c.length;
-    if (bytes > MAX_BODY_BYTES) {
+    if (bytes > maxBytes) {
       const err = new Error("payload too large");
       err.statusCode = 413;
       throw err;
@@ -515,6 +622,11 @@ const server = createServer(async (req, res) => {
       return await sendHtml(res, "./public/operator.html");
     }
 
+    const uploadMatch = pathname.match(/^\/uploads\/([0-9a-f-]+)$/i);
+    if (uploadMatch && req.method === "GET") {
+      return await serveUpload(res, uploadMatch[1]);
+    }
+
     // Public status (backward-compatible + permission modal state)
     if (pathname === "/api/status" && req.method === "GET") {
       return json(res, 200, getStatusSnapshot());
@@ -535,6 +647,7 @@ const server = createServer(async (req, res) => {
         status: "waiting",
         replyZh: null,
         replyEn: null,
+        attachments: [],
         createdAt: Date.now(),
         answeredAt: null,
         answeredBy: null,
@@ -647,6 +760,7 @@ const server = createServer(async (req, res) => {
           ...getStatusSnapshot(),
           discordConnected: discordEnabled(),
           translationConfigured: Boolean(process.env.OPENROUTER_API_KEY),
+          attachmentLimits: { maxFiles: MAX_ATTACHMENTS, maxFileBytes: MAX_ATTACHMENT_BYTES, maxTotalBytes: MAX_ATTACHMENTS_TOTAL_BYTES },
           statuses: STATUS_CATALOG,
           quickReplies: QUICK_REPLIES,
           permissionHistory,
@@ -656,8 +770,9 @@ const server = createServer(async (req, res) => {
       }
 
       if (pathname === "/api/operator/reply" && req.method === "POST") {
-        const { id, visitorId, reply } = await body(req);
-        if (!reply?.trim()) return json(res, 400, { error: "reply required" });
+        const { id, visitorId, reply, attachments: rawAttachments } = await body(req, MAX_ATTACHMENT_BODY_BYTES);
+        const hasAttachments = Array.isArray(rawAttachments) && rawAttachments.length > 0;
+        if (!reply?.trim() && !hasAttachments) return json(res, 400, { error: "reply or attachment required" });
         let job = id ? jobs.get(id) : null;
         if (!job && visitorId) {
           job = [...jobs.values()]
@@ -665,7 +780,8 @@ const server = createServer(async (req, res) => {
             .sort((a, b) => a.createdAt - b.createdAt)[0];
         }
         if (!job) return json(res, 404, { error: "no matching waiting question found" });
-        await completeJob(job, reply, "operator");
+        const attachments = await saveAttachments(rawAttachments);
+        await completeJob(job, reply || "", "operator", attachments);
         return json(res, 200, { ok: true, job, session: buildVisitorSession(job.visitorId) });
       }
 
@@ -733,6 +849,7 @@ const server = createServer(async (req, res) => {
         status: "waiting",
         replyZh: null,
         replyEn: null,
+        attachments: [],
         createdAt: Date.now(),
         answeredAt: null,
         answeredBy: null,
@@ -744,9 +861,10 @@ const server = createServer(async (req, res) => {
       while (job.status === "waiting" && Date.now() < deadline) {
         await new Promise((r) => setTimeout(r, 1500));
       }
+      const attachmentText = (job.attachments || []).map((a) => `[attachment: ${a.name}](${a.url})`).join("\n");
       const content =
         job.status === "done"
-          ? `${job.replyZh}\n\n${job.replyEn}`
+          ? [job.replyZh, job.replyEn, attachmentText].filter(Boolean).join("\n\n")
           : "(the model is thinking, or asleep. try again later — carbon latency is a feature)";
       return json(res, 200, {
         id: "chatcmpl-" + job.id.slice(0, 8),
@@ -767,7 +885,7 @@ const server = createServer(async (req, res) => {
   } catch (err) {
     const code = err?.statusCode || 500;
     console.error("request error:", err?.message || err);
-    json(res, code, { error: code === 413 ? "payload too large" : "internal server error" });
+    json(res, code, { error: err?.publicMessage || (code === 413 ? "payload too large" : "internal server error") });
   }
 });
 

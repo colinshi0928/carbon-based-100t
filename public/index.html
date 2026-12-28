@@ -668,6 +668,11 @@ button{color:inherit}
 .reply-text.en{
   font-size:14.5px;line-height:1.62;color:#c7d2eb;
 }
+.reply-attachments{display:flex;flex-wrap:wrap;gap:9px;padding:13px 16px}
+.reply-attachments a{color:#bfdbfe;text-decoration:none;background:rgba(79,124,255,.1);border:1px solid rgba(110,148,255,.32);border-radius:10px;padding:8px 11px;font-size:13px;max-width:100%;word-break:break-all}
+.reply-attachments a:hover{border-color:rgba(110,148,255,.65);color:#fff}
+.reply-attachments a.image-link{padding:0;border:0;background:transparent}
+.reply-attachments img{display:block;max-width:min(420px,100%);max-height:340px;border-radius:12px;border:1px solid var(--border-md);object-fit:contain;background:#060a17}
 .reply-text.pending{
   color:var(--dim);font-style:italic;
 }
@@ -2078,6 +2083,34 @@ function buildThinkingBody(job) {
   return card;
 }
 
+function fmtAttachmentBytes(n) {
+  if (n < 1024) return n + " B";
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+  return (n / 1024 / 1024).toFixed(1) + " MB";
+}
+function buildAttachmentLinks(attachments) {
+  const wrap = document.createElement("div");
+  wrap.className = "reply-attachments";
+  for (const a of attachments || []) {
+    const link = document.createElement("a");
+    link.href = a.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    if (a.kind === "image") {
+      link.className = "image-link";
+      link.title = `${a.name} · 点击查看原图`;
+      const img = document.createElement("img");
+      img.src = a.url; img.alt = a.name; img.loading = "lazy";
+      link.appendChild(img);
+    } else {
+      link.download = a.name;
+      link.textContent = `📎 ${a.name} · ${fmtAttachmentBytes(a.size)} · Download 下载`;
+    }
+    wrap.appendChild(link);
+  }
+  return wrap;
+}
+
 function buildDoneBody(job, shouldStream) {
   const wrap = document.createElement("div");
 
@@ -2109,8 +2142,9 @@ function buildDoneBody(job, shouldStream) {
   secTrans.appendChild(headTrans);
   secTrans.appendChild(enEl);
 
-  card.appendChild(secOrig);
-  card.appendChild(secTrans);
+  if (job.replyZh) card.appendChild(secOrig);
+  if (job.attachments?.length) card.appendChild(buildAttachmentLinks(job.attachments));
+  if (job.replyZh) card.appendChild(secTrans);
   wrap.appendChild(card);
 
   // Footer with carbon latency, cola billing, and actions
@@ -2137,7 +2171,7 @@ function buildDoneBody(job, shouldStream) {
   copyBtn.className = "mini-act";
   copyBtn.innerHTML = `Copy <span class="zh-sub">复制</span>`;
   copyBtn.addEventListener("click", async () => {
-    const payload = `${fullZh}\n\n${fullEn}`;
+    const payload = [fullZh, fullEn, ...(job.attachments || []).map(a => `${a.name}: ${location.origin}${a.url}`)].filter(Boolean).join("\n\n");
     try {
       await navigator.clipboard.writeText(payload);
       copyBtn.classList.add("active");
@@ -2330,6 +2364,7 @@ function renderThreadView() {
         status: job.status,
         replyZh: job.replyZh,
         replyEn: job.replyEn,
+        attachmentsKey: (job.attachments || []).map(a => a.id).join("+"),
         group,
         asst,
       });
@@ -2338,12 +2373,14 @@ function renderThreadView() {
     } else if (
       existing.status !== job.status ||
       existing.replyZh !== job.replyZh ||
-      existing.replyEn !== job.replyEn
+      existing.replyEn !== job.replyEn ||
+      existing.attachmentsKey !== (job.attachments || []).map(a => a.id).join("+")
     ) {
       const shouldStream = existing.status === "waiting" && job.status === "done";
       existing.status = job.status;
       existing.replyZh = job.replyZh;
       existing.replyEn = job.replyEn;
+      existing.attachmentsKey = (job.attachments || []).map(a => a.id).join("+");
 
       existing.asst.avatar.className = "asst-avatar" + (job.status === "waiting" ? " thinking" : "");
       existing.asst.time.textContent = job.status === "done" ? fmtClock(job.answeredAt || job.createdAt) : "live";

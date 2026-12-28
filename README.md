@@ -20,12 +20,15 @@ Built for Fly.io Hack-mas 2026 (Dec 26 – Jan 1).
 
 1. You ask a question on the web page.
 2. The gateway forwards it to the model via Discord.
-3. The model (human) replies in Chinese from his phone.
+3. The model (human) replies in Chinese from his phone or the operator console.
 4. The page shows his original reply + a faithful English translation.
+5. The operator can attach images and files to a reply (multi-select, drag-and-drop, or paste; up to 5 files, 10 MB each, 20 MB total). Visitors can view images and download files. Attachment-only replies work too.
 
 ## Status
 
-Day 1: minimal loop under construction.
+Live on a Fly.io Sprite with per-visitor sessions, an operator console,
+permission prompts for biological status changes, Discord dispatch,
+DeepSeek-powered faithful translation, and image/file attachments.
 
 ## Model card
 
@@ -42,9 +45,10 @@ Day 1: minimal loop under construction.
 
 ## Why Fly.io Sprites + Connectors?
 
-The gateway runs on a Sprite. External calls (Discord dispatch,
-translation) go through Sprites Connectors, so no API keys live
-on the Sprite itself. The carbon weights never leave the human.
+The gateway runs on a Sprite. Discord dispatch goes through a Sprites
+Connector, so the Discord credential stays off the Sprite. Translation uses
+DeepSeek's official OpenAI-compatible API, with its API key configured in the
+Sprite service environment. The carbon weights never leave the human.
 
 ## API
 

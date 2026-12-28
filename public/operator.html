@@ -398,6 +398,20 @@ body{
   font-size:14px;font-weight:600;cursor:pointer;
 }
 .send-btn:disabled{opacity:.5;cursor:not-allowed}
+.attach-btn{background:#111c3b;border:1px solid #2f437a;color:#d6e2ff;border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer}
+.attach-btn:hover:not(:disabled){border-color:#688bff;background:#1a2c5e;color:#fff}
+.attach-btn:disabled{opacity:.5;cursor:not-allowed}
+.pending-attachments{display:flex;flex-wrap:wrap;gap:8px}
+.pending-attachment{display:flex;align-items:center;gap:8px;max-width:100%;background:#0b1430;border:1px solid #2f437a;border-radius:10px;padding:6px 8px;font-size:12px;color:#d6e2ff}
+.pending-attachment img{width:42px;height:42px;object-fit:cover;border-radius:7px}
+.pending-attachment .pa-name{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pending-attachment .pa-size{color:var(--dim);font-family:var(--mono);font-size:10.5px}
+.pending-attachment button{background:transparent;border:0;color:#fda4af;font-size:16px;cursor:pointer;padding:2px 4px}
+.win-composer.drag-over{outline:2px dashed #688bff;outline-offset:-6px}
+.msg-attachments{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.msg-attachments a{color:#bfdbfe;text-decoration:none;background:#0b1430;border:1px solid #2f437a;border-radius:9px;padding:7px 10px;font-size:12.5px;max-width:100%;word-break:break-all}
+.msg-attachments a.image-link{padding:0;border:0;background:transparent}
+.msg-attachments img{display:block;max-width:min(320px,100%);max-height:260px;border-radius:10px;border:1px solid #2f437a;object-fit:contain;background:#060a17}
 .done-footer{
   flex:0 0 auto;
   padding:11px 14px;border-top:1px solid var(--border);
@@ -528,6 +542,7 @@ let initializedData = false;
 const drafts = new Map(); // visitorId -> unsent reply text
 const replyTargetByVisitor = new Map(); // visitorId -> selected waiting jobId (optional override)
 const sendingVisitors = new Set();
+const pendingAttachments = new Map(); // visitorId -> [{file, previewUrl}]
 
 function escHtml(s) {
   return String(s ?? "")
@@ -552,6 +567,61 @@ function fmtTime(ts) {
   if (!ts) return "";
   const d = new Date(ts);
   return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}:${String(d.getSeconds()).padStart(2,"0")}`;
+}
+
+function fmtBytes(n) {
+  if (n < 1024) return n + " B";
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+  return (n / 1024 / 1024).toFixed(1) + " MB";
+}
+function addPendingFiles(visitorId, fileList) {
+  const files = [...(fileList || [])];
+  if (!files.length) return;
+  const limits = state?.attachmentLimits || { maxFiles: 5, maxFileBytes: 10*1024*1024, maxTotalBytes: 20*1024*1024 };
+  const current = pendingAttachments.get(visitorId) || [];
+  const blocked = /\.(html?|svg|js|mjs|cjs|sh|bash|exe|dll|so|dylib|bat|cmd|ps1|php|py|rb|pl|jar|com|msi|app|dmg)$/i;
+  for (const file of files) {
+    if (current.length >= limits.maxFiles) { toast(`每条回复最多 ${limits.maxFiles} 个附件`, "warn"); break; }
+    if (blocked.test(file.name) || !/\.[a-z0-9]+$/i.test(file.name)) { toast(`不支持这个文件类型：${file.name}`, "deny"); continue; }
+    if (file.size > limits.maxFileBytes) { toast(`文件太大（单个最多 10 MB）：${file.name}`, "deny"); continue; }
+    if (current.reduce((a,x)=>a+x.file.size,0) + file.size > limits.maxTotalBytes) { toast("附件总大小最多 20 MB", "deny"); continue; }
+    current.push({ file, previewUrl: file.type.startsWith("image/") ? URL.createObjectURL(file) : "" });
+  }
+  pendingAttachments.set(visitorId, current);
+  renderStage(true);
+}
+function clearPendingFiles(visitorId) {
+  for (const item of pendingAttachments.get(visitorId) || []) if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+  pendingAttachments.delete(visitorId);
+}
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",", 2)[1] || "");
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+function buildAttachmentLinks(attachments) {
+  const wrap = document.createElement("div");
+  wrap.className = "msg-attachments";
+  for (const a of attachments || []) {
+    const link = document.createElement("a");
+    link.href = a.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    if (a.kind === "image") {
+      link.className = "image-link";
+      const img = document.createElement("img");
+      img.src = a.url; img.alt = a.name; img.loading = "lazy";
+      link.appendChild(img);
+    } else {
+      link.download = a.name;
+      link.textContent = `📎 ${a.name} · ${fmtBytes(a.size)} · 下载`;
+    }
+    wrap.appendChild(link);
+  }
+  return wrap;
 }
 
 function playBeep(freq = 660, dur = 0.11) {
@@ -921,8 +991,9 @@ function getVisibleSessions() {
 function computeStageFingerprint(visibleSessions) {
   return viewMode + "|" + visibleSessions.map(s => {
     const target = getActiveTargetJob(s);
-    const msgsFp = s.messages.map(m => `${m.id}:${m.status}:${m.replyZh || ""}:${m.replyEn || ""}`).join(",");
-    return `${s.visitorId}:${target?.id || ""}:${sendingVisitors.has(s.visitorId)}:[${msgsFp}]`;
+    const msgsFp = s.messages.map(m => `${m.id}:${m.status}:${m.replyZh || ""}:${m.replyEn || ""}:${(m.attachments||[]).map(a=>a.id).join("+")}`).join(",");
+    const pendingFp = (pendingAttachments.get(s.visitorId) || []).map(x => x.file.name + ":" + x.file.size).join("+");
+    return `${s.visitorId}:${target?.id || ""}:${sendingVisitors.has(s.visitorId)}:${pendingFp}:[${msgsFp}]`;
   }).join("||");
 }
 
@@ -1076,11 +1147,13 @@ function buildSessionWindow(session) {
       const zhBody = document.createElement("div");
       zhBody.className = "msg-body";
       zhBody.textContent = job.replyZh || "";
+      zhBody.style.display = job.replyZh ? "" : "none";
 
       const enBody = document.createElement("div");
       const isPending = job.replyEn === "(translation pending)";
       enBody.className = "msg-en" + (isPending ? " pending" : "");
-      enBody.textContent = `EN: ${job.replyEn || "(translation pending)"}`;
+      enBody.textContent = job.replyZh ? `EN: ${job.replyEn || "(translation pending)"}` : "";
+      enBody.style.display = job.replyZh ? "" : "none";
       if (isPending) {
         const badge = document.createElement("span");
         badge.className = "pending-pill";
@@ -1090,6 +1163,7 @@ function buildSessionWindow(session) {
 
       modelMsg.appendChild(mMeta);
       modelMsg.appendChild(zhBody);
+      if (job.attachments?.length) modelMsg.appendChild(buildAttachmentLinks(job.attachments));
       modelMsg.appendChild(enBody);
       turn.appendChild(modelMsg);
     }
@@ -1101,6 +1175,9 @@ function buildSessionWindow(session) {
   if (isWaiting && targetJob) {
     const composer = document.createElement("div");
     composer.className = "win-composer";
+    composer.addEventListener("dragover", e => { e.preventDefault(); composer.classList.add("drag-over"); });
+    composer.addEventListener("dragleave", () => composer.classList.remove("drag-over"));
+    composer.addEventListener("drop", e => { e.preventDefault(); composer.classList.remove("drag-over"); addPendingFiles(session.visitorId, e.dataTransfer.files); });
 
     if (session.waitingCount > 1) {
       const tb = document.createElement("div");
@@ -1118,7 +1195,7 @@ function buildSessionWindow(session) {
       qb.disabled = isSending;
       qb.textContent = qr.label;
       qb.title = "一键发送：" + qr.text;
-      qb.onclick = () => sendReply(session.visitorId, targetJob.id, qr.text);
+      qb.onclick = () => sendReply(session.visitorId, targetJob.id, qr.text, false);
       quickRow.appendChild(qb);
     }
     composer.appendChild(quickRow);
@@ -1130,6 +1207,9 @@ function buildSessionWindow(session) {
     ta.value = drafts.get(session.visitorId) || "";
     ta.disabled = isSending;
     ta.addEventListener("input", () => drafts.set(session.visitorId, ta.value));
+    ta.addEventListener("paste", e => {
+      if (e.clipboardData?.files?.length) { e.preventDefault(); addPendingFiles(session.visitorId, e.clipboardData.files); }
+    });
     ta.addEventListener("keydown", e => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         e.preventDefault();
@@ -1138,21 +1218,55 @@ function buildSessionWindow(session) {
     });
     composer.appendChild(ta);
 
+    const pending = pendingAttachments.get(session.visitorId) || [];
+    if (pending.length) {
+      const pendingWrap = document.createElement("div");
+      pendingWrap.className = "pending-attachments";
+      pending.forEach((item, idx) => {
+        const chip = document.createElement("div");
+        chip.className = "pending-attachment";
+        if (item.previewUrl) { const img=document.createElement("img"); img.src=item.previewUrl; img.alt=item.file.name; chip.appendChild(img); }
+        const name=document.createElement("span"); name.className="pa-name"; name.textContent=item.file.name; name.title=item.file.name;
+        const size=document.createElement("span"); size.className="pa-size"; size.textContent=fmtBytes(item.file.size);
+        const remove=document.createElement("button"); remove.type="button"; remove.textContent="×"; remove.title="移除附件"; remove.disabled=isSending;
+        remove.onclick=()=>{ const list=pendingAttachments.get(session.visitorId)||[]; const [gone]=list.splice(idx,1); if(gone?.previewUrl)URL.revokeObjectURL(gone.previewUrl); pendingAttachments.set(session.visitorId,list); renderStage(true); };
+        chip.append(name,size,remove); pendingWrap.appendChild(chip);
+      });
+      composer.appendChild(pendingWrap);
+    }
+
     const foot = document.createElement("div");
     foot.className = "composer-foot";
     const hint = document.createElement("span");
     hint.className = "composer-hint";
-    hint.textContent = state.translationConfigured
+    hint.textContent = (state.translationConfigured
       ? "发送后自动附带忠实英文直译"
-      : "发送原文中文 + (translation pending) 占位给该访客";
+      : "发送原文中文 + (translation pending) 占位给该访客") + " · 可拖放/粘贴附件";
     const sendBtn = document.createElement("button");
     sendBtn.type = "button";
     sendBtn.className = "send-btn";
     sendBtn.disabled = isSending;
     sendBtn.textContent = isSending ? "发送中…" : "发送回复";
     sendBtn.onclick = () => submitComposer(session.visitorId, targetJob.id, ta.value);
+    const attachInput = document.createElement("input");
+    attachInput.type = "file";
+    attachInput.multiple = true;
+    attachInput.accept = "image/png,image/jpeg,image/gif,image/webp,image/avif,.pdf,.txt,.md,.csv,.json,.zip,.mp3,.wav,.m4a,.mp4,.webm,.mov,.doc,.docx,.xls,.xlsx,.ppt,.pptx";
+    attachInput.style.display = "none";
+    attachInput.onchange = () => { addPendingFiles(session.visitorId, attachInput.files); attachInput.value = ""; };
+    const attachBtn = document.createElement("button");
+    attachBtn.type = "button";
+    attachBtn.className = "attach-btn";
+    attachBtn.disabled = isSending;
+    attachBtn.textContent = "📎 图片/文件";
+    attachBtn.title = "最多 5 个，单个 10 MB，总计 20 MB；也可拖放或粘贴";
+    attachBtn.onclick = () => attachInput.click();
+    const footActions = document.createElement("span");
+    footActions.style.display = "inline-flex";
+    footActions.style.gap = "8px";
+    footActions.append(attachInput, attachBtn, sendBtn);
     foot.appendChild(hint);
-    foot.appendChild(sendBtn);
+    foot.appendChild(footActions);
     composer.appendChild(foot);
     win.appendChild(composer);
   } else {
@@ -1167,8 +1281,9 @@ function buildSessionWindow(session) {
 
 async function submitComposer(visitorId, jobId, rawText) {
   const text = (rawText || "").trim();
-  if (!text) return;
-  if (isStatusSlashCommand(text)) {
+  const hasFiles = (pendingAttachments.get(visitorId) || []).length > 0;
+  if (!text && !hasFiles) return;
+  if (!hasFiles && isStatusSlashCommand(text)) {
     drafts.delete(visitorId);
     renderStage(true);
     await sendStatusCommand({ command: text });
@@ -1177,17 +1292,21 @@ async function submitComposer(visitorId, jobId, rawText) {
   await sendReply(visitorId, jobId, text);
 }
 
-async function sendReply(visitorId, jobId, text) {
+async function sendReply(visitorId, jobId, text, includePending = true) {
   const clean = (text || "").trim();
-  if (!clean || sendingVisitors.has(visitorId)) return;
+  const pending = includePending ? (pendingAttachments.get(visitorId) || []) : [];
+  if ((!clean && !pending.length) || sendingVisitors.has(visitorId)) return;
   sendingVisitors.add(visitorId);
   renderStage(true);
   try {
+    const attachments = [];
+    for (const item of pending) attachments.push({ name: item.file.name, type: item.file.type, size: item.file.size, dataBase64: await fileToBase64(item.file) });
     await api("/api/operator/reply", {
       method: "POST",
-      body: JSON.stringify({ id: jobId, visitorId, reply: clean }),
+      body: JSON.stringify({ id: jobId, visitorId, reply: clean, attachments }),
     });
     drafts.delete(visitorId);
+    if (includePending) clearPendingFiles(visitorId);
     replyTargetByVisitor.delete(visitorId);
     toast(`已回复 ${state.sessions.find(s => s.visitorId === visitorId)?.label || visitorId}`, "ok");
     await refreshState(false);
