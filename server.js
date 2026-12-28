@@ -18,7 +18,7 @@ async function dispatchToModel(job) {
   try {
     await fetch(`${DISCORD_API_BASE}/channels/${DISCORD_CHANNEL}/messages`, {
       method: "POST",
-      headers: { ...(DISCORD_TOKEN ? { Authorization: `Bot ${DISCORD_TOKEN}` } : {}), 'User-Agent': 'CarbonBased100T (https://github.com/colinshi0928/carbon-based-100t, 1.0)', "Content-Type": "application/json" },
+      headers: { ...(DISCORD_TOKEN ? { Authorization: `Bot ${DISCORD_TOKEN}` } : {}), 'User-Agent': 'DiscordBot (https://github.com/superfly/sprites-connectors, 1.0)', "Content-Type": "application/json" },
       body: JSON.stringify({ allowed_mentions: { parse: [] }, content: `🧠 New inference request \`${job.id.slice(0, 8)}\`\n> ${job.question}\nReply in this channel to answer.` }),
     });
   } catch (e) { console.error("discord dispatch failed", e.message); }
@@ -127,7 +127,7 @@ async function pollDiscord() {
   if ((!DISCORD_TOKEN && !USING_SPRITE_GATEWAY) || !DISCORD_CHANNEL) return;
   try {
     const r = await fetch(`${DISCORD_API_BASE}/channels/${DISCORD_CHANNEL}/messages?limit=10`, {
-      headers: { ...(DISCORD_TOKEN ? { Authorization: `Bot ${DISCORD_TOKEN}` } : {}), 'User-Agent': 'CarbonBased100T (https://github.com/colinshi0928/carbon-based-100t, 1.0)' },
+      headers: { ...(DISCORD_TOKEN ? { Authorization: `Bot ${DISCORD_TOKEN}` } : {}), 'User-Agent': 'DiscordBot (https://github.com/superfly/sprites-connectors, 1.0)' },
     });
     if (!r.ok) return;
     const msgs = await r.json();
