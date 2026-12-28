@@ -397,7 +397,7 @@ function isOperatorAuthorized(req) {
 }
 
 function isModelAuthorized(req) {
-  if (!MODEL_TOKEN) return true;
+  if (!MODEL_TOKEN) return isOperatorAuthorized(req);
   const modelHeader = typeof req.headers["x-model-token"] === "string" ? req.headers["x-model-token"].trim() : "";
   return safeTokenEqual(modelHeader, MODEL_TOKEN) || isOperatorAuthorized(req);
 }

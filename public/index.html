@@ -1,308 +1,1350 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Carbon-Based-100T™ — the model is a human</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Carbon-Based-100T™ — AI Harness</title>
 <style>
 :root{
   color-scheme:dark;
-  --bg-top:#1d2b53;
-  --bg-bot:#070a14;
-  --panel:rgba(13,20,40,.84);
-  --panel-solid:#0d1428;
-  --border:#2a375e;
-  --border-hi:#4761a8;
-  --text:#e8ecf8;
-  --muted:#aab6d8;
-  --dim:#6c7da9;
-  --accent:#3b6cff;
-  --accent2:#7a4bff;
+  --bg:#13161f;
+  --bg-elev:#1a1e2a;
+  --bg-elev-2:#212636;
+  --bg-sidebar:#0e1017;
+  --bg-input:#1b202d;
+  --bg-code:#0b0e16;
+  --border:rgba(255,255,255,.08);
+  --border-md:rgba(255,255,255,.14);
+  --border-hi:rgba(104,142,255,.5);
+  --text:#eef1f8;
+  --text-2:#bcc5da;
+  --muted:#8793b0;
+  --dim:#626e8c;
+  --accent:#4f7cff;
+  --accent-soft:rgba(79,124,255,.16);
+  --violet:#8b6bff;
+  --violet-soft:rgba(139,107,255,.16);
   --ok:#34d399;
+  --ok-soft:rgba(52,211,153,.13);
   --warn:#fbbf24;
+  --warn-soft:rgba(251,191,36,.13);
   --sleep:#a78bfa;
+  --sleep-soft:rgba(167,139,250,.14);
   --danger:#f87171;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --danger-soft:rgba(248,113,113,.13);
+  --sidebar-w:276px;
+  --radius-sm:8px;
+  --radius-md:12px;
+  --radius-lg:16px;
+  --sans:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
 }
+
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  background:radial-gradient(1000px 500px at 50% -10%,var(--bg-top),var(--bg-bot));
-  color:var(--text);
-  min-height:100vh;
-}
-main{max-width:780px;margin:0 auto;padding:48px 20px 64px}
-.top-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
-.badge{
-  display:inline-flex;align-items:center;gap:8px;
-  border:1px solid #3b4a7a;border-radius:999px;padding:5px 13px;
-  font-size:12px;letter-spacing:.14em;color:#9fb4ff;background:rgba(13,20,40,.65)
-}
-.live-pill{
-  display:inline-flex;align-items:center;gap:8px;
-  border:1px solid var(--border);border-radius:999px;padding:5px 12px;
-  font-size:12px;color:#dbe4ff;background:rgba(10,16,34,.8);
-}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);flex:0 0 auto}
-.dot.away{background:var(--warn);box-shadow:0 0 10px var(--warn)}
-.dot.sleep{background:var(--sleep);box-shadow:0 0 10px var(--sleep)}
-.dot.paused{background:var(--danger);box-shadow:0 0 10px var(--danger)}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.88)}}
-.dot.pulse{animation:pulse 1.8s ease-in-out infinite}
-
-h1{
-  font-size:clamp(38px,7vw,54px);line-height:1.05;margin:18px 0 8px;
-  background:linear-gradient(90deg,#fff,#8fb7ff);
-  -webkit-background-clip:text;background-clip:text;color:transparent
-}
-.sub{color:var(--muted);font-size:18px;margin:0 0 8px}
-.specs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
-.specs span{
-  border:1px solid var(--border);background:var(--panel-solid);
-  border-radius:8px;padding:6px 10px;font-size:13px;color:#c4d2f5
+html,body{
+  margin:0;padding:0;height:100%;height:100dvh;
+  background:var(--bg);color:var(--text);
+  font-family:var(--sans);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
 }
 
-.status-banner{
+button,input,textarea{font-family:inherit}
+button{color:inherit}
+
+/* Subtle scrollbars */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.22)}
+
+/* Bilingual helper text */
+.zh-sub{
+  font-size:11px;
+  font-weight:400;
+  color:var(--muted);
+  margin-left:5px;
+  letter-spacing:0;
+}
+
+/* App Shell */
+.app-shell{
+  display:flex;
+  width:100%;
+  height:100%;
+  position:relative;
+  overflow:hidden;
+}
+
+/* Sidebar */
+.sidebar{
+  width:var(--sidebar-w);
+  flex:0 0 var(--sidebar-w);
+  background:var(--bg-sidebar);
+  border-right:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  transition:margin-left .22s cubic-bezier(.16,1,.3,1),transform .24s cubic-bezier(.16,1,.3,1);
+  z-index:40;
+}
+.app-shell.sidebar-collapsed .sidebar{
+  margin-left:calc(var(--sidebar-w) * -1);
+}
+
+.sidebar-scrim{
+  display:none;
+  position:fixed;inset:0;z-index:35;
+  background:rgba(5,7,13,.66);
+  backdrop-filter:blur(3px);
+}
+
+.sb-top{
+  padding:12px 12px 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border-bottom:1px solid var(--border);
+}
+.sb-brand{
+  display:flex;align-items:center;gap:9px;min-width:0;
+}
+.brand-logo{
+  width:28px;height:28px;border-radius:8px;flex:0 0 auto;
+  background:linear-gradient(135deg,#3b6cff,#7a4bff);
+  display:grid;place-items:center;
+  box-shadow:0 4px 14px rgba(79,124,255,.32);
+}
+.brand-text{min-width:0}
+.brand-name{
+  font-size:13.5px;font-weight:700;letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.brand-sub{
+  font-family:var(--mono);font-size:10px;color:var(--muted);
+  letter-spacing:.06em;
+}
+
+.icon-btn{
+  width:32px;height:32px;border-radius:8px;
+  background:transparent;border:1px solid transparent;
+  color:var(--text-2);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:background .15s,border-color .15s,color .15s;
+  flex:0 0 auto;
+}
+.icon-btn:hover{background:rgba(255,255,255,.06);border-color:var(--border);color:#fff}
+
+.sb-new-wrap{padding:10px 12px 6px}
+.new-chat-btn{
+  width:100%;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 12px;border-radius:10px;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--border-md);
+  color:#fff;font-size:13.5px;font-weight:600;
+  cursor:pointer;
+  transition:background .15s,border-color .15s,transform .12s;
+}
+.new-chat-btn:hover{background:rgba(79,124,255,.14);border-color:var(--border-hi)}
+.new-chat-btn:active{transform:scale(.99)}
+.new-chat-left{display:flex;align-items:center;gap:8px}
+.kbd-hint{
+  font-family:var(--mono);font-size:10px;color:var(--dim);
+  border:1px solid var(--border);border-radius:5px;padding:1px 5px;
+}
+
+.sb-section-label{
+  padding:10px 14px 5px;
+  font-size:11px;font-weight:600;color:var(--dim);
+  letter-spacing:.05em;text-transform:uppercase;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.sb-history{
+  flex:1 1 auto;min-height:0;overflow-y:auto;
+  padding:4px 8px 10px;
+  display:flex;flex-direction:column;gap:2px;
+}
+.chat-item{
+  width:100%;text-align:left;
+  display:flex;align-items:center;gap:8px;
+  padding:8px 9px;border-radius:9px;
+  background:transparent;border:1px solid transparent;
+  cursor:pointer;position:relative;
+  transition:background .14s,border-color .14s;
+}
+.chat-item:hover{background:rgba(255,255,255,.05)}
+.chat-item.active{
+  background:rgba(79,124,255,.14);
+  border-color:rgba(79,124,255,.32);
+}
+.chat-item-dot{
+  width:7px;height:7px;border-radius:50%;flex:0 0 auto;
+  background:var(--dim);
+}
+.chat-item.active .chat-item-dot{background:var(--accent)}
+.chat-item.waiting .chat-item-dot{
+  background:var(--warn);box-shadow:0 0 8px var(--warn);
+  animation:pulse 1.5s infinite;
+}
+.chat-item-body{min-width:0;flex:1 1 auto}
+.chat-item-title{
+  font-size:13px;color:var(--text);font-weight:500;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.chat-item-meta{
+  font-family:var(--mono);font-size:10.5px;color:var(--dim);
+  margin-top:2px;display:flex;align-items:center;gap:6px;
+}
+.chat-item-del{
+  opacity:0;background:none;border:0;color:var(--dim);
+  width:22px;height:22px;border-radius:6px;cursor:pointer;
+  display:grid;place-items:center;flex:0 0 auto;font-size:14px;
+  transition:opacity .12s,background .12s,color .12s;
+}
+.chat-item:hover .chat-item-del,.chat-item:focus-within .chat-item-del{opacity:1}
+.chat-item-del:hover{background:rgba(248,113,113,.16);color:var(--danger)}
+
+/* Sidebar Model Info Card */
+.sb-model-card{
+  margin:0 10px 10px;
+  padding:11px 12px;
+  border-radius:12px;
+  background:linear-gradient(180deg,rgba(26,31,46,.9),rgba(17,20,30,.95));
   border:1px solid var(--border);
-  background:linear-gradient(135deg,rgba(16,25,52,.92),rgba(10,15,32,.9));
-  border-radius:14px;padding:14px 16px;margin-top:18px;
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
-  transition:border-color .25s ease,box-shadow .25s ease;
+  font-size:11.5px;
 }
-.status-banner.state-away{border-color:rgba(251,191,36,.5);box-shadow:0 0 24px rgba(251,191,36,.08)}
-.status-banner.state-sleep{border-color:rgba(167,139,250,.5);box-shadow:0 0 24px rgba(167,139,250,.1)}
-.status-banner.state-paused{border-color:rgba(248,113,113,.5)}
-.status-main{display:flex;align-items:center;gap:12px;min-width:0}
-.status-emoji{font-size:22px;line-height:1}
-.status-title{font-size:15px;font-weight:600;color:#fff}
-.status-sub{font-size:12px;color:var(--muted);margin-top:2px}
-.status-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.meta-chip{
+.sb-mc-head{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  margin-bottom:8px;
+}
+.sb-mc-title{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
+  color:#9db6ff;text-transform:uppercase;
+}
+.sb-mc-link{
+  background:none;border:0;color:var(--accent);font-size:11px;cursor:pointer;padding:0;
+}
+.sb-mc-link:hover{text-decoration:underline}
+.sb-mc-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;
+}
+.sb-mc-item{
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.05);
+  border-radius:7px;padding:5px 7px;
+}
+.sb-mc-k{font-size:10px;color:var(--dim);display:block}
+.sb-mc-v{font-family:var(--mono);font-size:11px;color:var(--text-2);font-weight:600}
+
+.sb-foot{
+  padding:9px 12px 11px;
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-family:var(--mono);font-size:11px;color:var(--dim);
+}
+.sb-foot-cola{
+  display:inline-flex;align-items:center;gap:5px;color:var(--text-2);
+}
+
+/* Main Area */
+.main-pane{
+  flex:1 1 auto;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  position:relative;
+  background:var(--bg);
+}
+
+/* Top Header */
+.topbar{
+  height:56px;flex:0 0 auto;
+  padding:0 16px;
+  border-bottom:1px solid var(--border);
+  background:rgba(19,22,31,.88);
+  backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  z-index:25;
+}
+.tb-left{display:flex;align-items:center;gap:8px;min-width:0}
+.tb-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+
+/* Model Selector Dropdown */
+.model-picker{position:relative;min-width:0}
+.model-trigger{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 11px;border-radius:10px;
+  background:transparent;border:1px solid transparent;
+  cursor:pointer;max-width:100%;
+  transition:background .15s,border-color .15s;
+}
+.model-trigger:hover,.model-picker.open .model-trigger{
+  background:rgba(255,255,255,.05);
+  border-color:var(--border-md);
+}
+.model-trigger-name{
+  font-size:14px;font-weight:600;color:#fff;
   font-family:var(--mono);
-  font-size:12px;color:#b8c7ef;background:#070c1c;
-  border:1px solid var(--border);border-radius:8px;padding:4px 9px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  max-width:260px;
 }
-.always-row{
-  width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;
-  padding-top:10px;border-top:1px dashed rgba(42,55,94,.7);font-size:12px;color:var(--muted);
+.model-badge{
+  font-family:var(--mono);font-size:10px;font-weight:600;
+  padding:2px 6px;border-radius:5px;
+  background:var(--accent-soft);color:#9dbaff;
+  border:1px solid rgba(79,124,255,.32);
+  white-space:nowrap;
 }
-.always-chip{
+.chevron{
+  color:var(--muted);transition:transform .16s;flex:0 0 auto;
+}
+.model-picker.open .chevron{transform:rotate(180deg)}
+
+.model-menu{
+  position:absolute;top:calc(100% + 8px);left:0;
+  width:min(380px,calc(100vw - 24px));
+  background:#171b27;
+  border:1px solid var(--border-md);
+  border-radius:14px;padding:6px;
+  box-shadow:0 20px 54px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.04);
+  display:none;flex-direction:column;gap:3px;
+  z-index:60;
+}
+.model-picker.open .model-menu{display:flex;animation:dropIn .14s ease-out}
+@keyframes dropIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+
+.model-menu-head{
+  padding:6px 10px 7px;
+  font-size:11px;color:var(--muted);
+  border-bottom:1px solid var(--border);margin-bottom:3px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.model-opt{
+  width:100%;text-align:left;
+  background:transparent;border:1px solid transparent;
+  border-radius:10px;padding:9px 10px;cursor:pointer;
+  transition:background .13s,border-color .13s;
+}
+.model-opt:hover{background:rgba(255,255,255,.05)}
+.model-opt.selected{
+  background:rgba(79,124,255,.14);
+  border-color:rgba(79,124,255,.35);
+}
+.mo-top{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.mo-name{
+  font-family:var(--mono);font-size:12.5px;font-weight:600;color:#fff;
+  display:flex;align-items:center;gap:6px;min-width:0;
+}
+.mo-tag{
+  font-family:var(--mono);font-size:9.5px;padding:1.5px 5px;border-radius:4px;
+  background:rgba(255,255,255,.07);color:var(--text-2);white-space:nowrap;
+}
+.mo-tag.sleep{background:var(--sleep-soft);color:#d8c8ff}
+.mo-tag.think{background:var(--violet-soft);color:#d3c4ff}
+.mo-tag.fast{background:var(--warn-soft);color:#fde68a}
+.mo-cost{
+  font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap;
+}
+.mo-desc{font-size:12px;color:var(--text-2);margin-top:4px;line-height:1.4}
+.mo-zh{font-size:11px;color:var(--dim);margin-top:2px}
+.model-menu-foot{
+  padding:7px 10px 5px;margin-top:3px;
+  border-top:1px solid var(--border);
+  font-size:11px;color:var(--dim);line-height:1.4;
+}
+
+/* Live Status Pill & Action Pills in Topbar */
+.status-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:5px 11px;border-radius:999px;
+  background:var(--bg-elev);border:1px solid var(--border);
+  font-size:12px;font-weight:600;color:var(--text);
+  white-space:nowrap;
+}
+.status-pill.state-away{border-color:rgba(251,191,36,.42);background:rgba(251,191,36,.08);color:#fde68a}
+.status-pill.state-sleep{border-color:rgba(167,139,250,.45);background:rgba(167,139,250,.1);color:#ddd1ff}
+.status-pill.state-paused{border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.1);color:#fecaca}
+
+.dot{
+  width:8px;height:8px;border-radius:50%;flex:0 0 auto;
+  background:var(--ok);box-shadow:0 0 8px var(--ok);
+}
+.dot.away{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.dot.sleep{background:var(--sleep);box-shadow:0 0 8px var(--sleep)}
+.dot.paused{background:var(--danger);box-shadow:0 0 8px var(--danger)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.42;transform:scale(.85)}}
+.dot.pulse{animation:pulse 1.9s ease-in-out infinite}
+
+.tb-btn{
   display:inline-flex;align-items:center;gap:6px;
-  background:rgba(122,75,255,.15);border:1px solid rgba(122,75,255,.45);
-  color:#d9ccff;border-radius:999px;padding:2px 9px;font-size:12px;
+  padding:6px 11px;border-radius:9px;
+  background:var(--bg-elev);border:1px solid var(--border);
+  color:var(--text-2);font-size:12.5px;font-weight:500;cursor:pointer;
+  transition:background .15s,border-color .15s,color .15s;
+  white-space:nowrap;
+}
+.tb-btn:hover{background:var(--bg-elev-2);border-color:var(--border-md);color:#fff}
+
+/* Live Status Banner */
+.status-banner{
+  flex:0 0 auto;
+  padding:8px 18px;
+  border-bottom:1px solid var(--border);
+  background:rgba(16,20,30,.92);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;
+  font-size:12.5px;
+  transition:background .22s,border-color .22s;
+}
+.status-banner.state-away{
+  background:linear-gradient(90deg,rgba(251,191,36,.13),rgba(26,24,20,.94));
+  border-bottom-color:rgba(251,191,36,.36);
+}
+.status-banner.state-sleep{
+  background:linear-gradient(90deg,rgba(167,139,250,.15),rgba(20,18,32,.94));
+  border-bottom-color:rgba(167,139,250,.38);
+}
+.status-banner.state-paused{
+  background:linear-gradient(90deg,rgba(248,113,113,.15),rgba(30,17,22,.94));
+  border-bottom-color:rgba(248,113,113,.4);
+}
+.sb-ban-left{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 260px}
+.sb-ban-emoji{font-size:16px;line-height:1;flex:0 0 auto}
+.sb-ban-texts{min-width:0}
+.sb-ban-title{font-weight:600;color:var(--text);line-height:1.35}
+.sb-ban-sub{font-size:11.5px;color:var(--muted);margin-top:1px}
+.sb-ban-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tel-chip{
+  font-family:var(--mono);font-size:11px;color:var(--text-2);
+  background:rgba(0,0,0,.28);border:1px solid var(--border);
+  border-radius:7px;padding:3px 8px;white-space:nowrap;
+}
+.always-strip{
+  width:100%;display:none;flex-wrap:wrap;align-items:center;gap:6px;
+  padding-top:7px;border-top:1px dashed rgba(255,255,255,.1);
+  font-size:11.5px;color:var(--muted);
+}
+.always-strip.show{display:flex}
+.always-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--violet-soft);border:1px solid rgba(139,107,255,.4);
+  color:#dfd6ff;border-radius:999px;padding:2px 8px;
+  font-family:var(--mono);font-size:11px;
 }
 .always-chip button{
-  margin:0;padding:0 2px;background:none;border:0;color:#d9ccff;
-  font-size:14px;line-height:1;cursor:pointer;
+  background:none;border:0;color:inherit;cursor:pointer;padding:0 2px;font-size:13px;line-height:1;
 }
 .always-chip button:hover{color:#fff}
 
-.card{
-  border:1px solid var(--border);background:var(--panel);
-  border-radius:16px;padding:20px;margin-top:18px;
-  backdrop-filter:blur(8px);
+/* Chat Scroll Area */
+.chat-scroll{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  padding:24px 18px 20px;
+  scroll-behavior:smooth;
 }
-.session-bar{
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
-  margin-bottom:12px;font-family:var(--mono);font-size:12px;color:var(--dim);
-}
-.ghost-btn{
-  background:rgba(15,24,51,.8);border:1px solid var(--border);color:#a9bce8;
-  border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;
-}
-.ghost-btn:hover{border-color:#5372c7;color:#fff}
-
-.thread{
-  display:flex;flex-direction:column;gap:12px;margin-bottom:14px;
-  max-height:420px;overflow-y:auto;padding-right:2px;
-}
-.thread:empty{display:none;margin-bottom:0}
-.turn{
-  border:1px solid #24335e;background:#070d1f;border-radius:12px;padding:13px 15px;
-  display:flex;flex-direction:column;gap:10px;
-}
-.turn-q-label{
-  display:flex;justify-content:space-between;gap:8px;
-  font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#7f95cf;text-transform:uppercase;
-}
-.turn-q{white-space:pre-wrap;font-size:15px;line-height:1.55;color:#dbe5ff;word-break:break-word}
-.turn-wait{
-  font-family:var(--mono);font-size:13px;color:#fcd34d;
-  border-top:1px dashed rgba(42,55,94,.7);padding-top:10px;
-}
-.turn-a{
-  border-top:1px dashed rgba(68,94,168,.65);padding-top:11px;
-}
-.reply-label{
-  font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7f95cf;
-  font-family:var(--mono);margin-bottom:5px;
-}
-.reply{white-space:pre-wrap;font-size:17px;line-height:1.6;color:#f5f8ff;word-break:break-word}
-.en-block{border-top:1px dashed var(--border);margin-top:11px;padding-top:11px}
-.reply.en{color:#b7c5e8;font-size:15px}
-.reply.en.pending{color:#7f92c2;font-style:italic}
-
-textarea{
-  width:100%;background:#070c1c;border:1px solid var(--border);
-  border-radius:10px;color:#fff;padding:12px 14px;font-size:16px;
-  font-family:inherit;resize:vertical;outline:none;transition:border-color .2s;
-}
-textarea:focus{border-color:#5b82ff}
-.ask-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
-.ask-hint{font-size:12px;color:var(--dim)}
-button.primary{
-  background:linear-gradient(90deg,var(--accent),var(--accent2));
-  border:0;color:#fff;padding:11px 22px;border-radius:10px;font-size:15px;font-weight:600;
-  cursor:pointer;transition:transform .12s,opacity .2s;
-}
-button.primary:hover:not(:disabled){transform:translateY(-1px)}
-button.primary:disabled{opacity:.5;cursor:not-allowed}
-
-#status{
-  color:#9fb4ff;font-size:13px;margin-top:12px;min-height:18px;
-  font-family:var(--mono);
+.chat-container{
+  max-width:820px;
+  margin:0 auto;
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  min-height:100%;
 }
 
-code{
-  background:#070c1c;padding:4px 8px;border-radius:6px;font-size:13px;
-  display:inline-block;max-width:100%;overflow-x:auto;color:#bcd0ff;
+/* Empty Welcome State */
+.welcome{
+  margin:auto 0;
+  padding:20px 0 12px;
+  display:flex;flex-direction:column;align-items:center;text-align:center;
 }
-footer{color:#5f6f9e;font-size:13px;margin-top:34px;line-height:1.7}
+.welcome-avatar{
+  width:56px;height:56px;border-radius:16px;
+  background:linear-gradient(135deg,#3b6cff,#7a4bff);
+  display:grid;place-items:center;
+  box-shadow:0 12px 32px rgba(79,124,255,.32);
+  margin-bottom:16px;
+}
+.welcome h1{
+  margin:0;font-size:clamp(24px,4vw,32px);font-weight:700;letter-spacing:-.02em;
+  color:#fff;
+}
+.welcome-sub{
+  margin:8px 0 0;font-size:15px;color:var(--text-2);max-width:560px;line-height:1.55;
+}
+.welcome-sub-zh{
+  margin:4px 0 0;font-size:12.5px;color:var(--dim);
+}
 
-/* Agent Permission Request Modal */
+/* Welcome Model Spec Card */
+.spec-card{
+  margin-top:20px;width:100%;max-width:680px;
+  background:var(--bg-elev);
+  border:1px solid var(--border);
+  border-radius:14px;padding:14px 16px;
+  text-align:left;
+}
+.spec-card-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:10px;
+}
+.spec-card-title{
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+  color:#9db6ff;text-transform:uppercase;
+}
+.spec-pills{
+  display:flex;flex-wrap:wrap;gap:7px;
+}
+.spec-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 10px;border-radius:8px;
+  background:var(--bg-code);border:1px solid var(--border);
+  font-size:12px;color:var(--text-2);
+}
+.spec-pill strong{color:#fff;font-family:var(--mono);font-weight:600;font-size:11.5px}
+
+/* Starter Prompt Suggestions */
+.starters{
+  margin-top:16px;width:100%;max-width:680px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
+}
+.starter-btn{
+  text-align:left;padding:12px 13px;border-radius:12px;
+  background:rgba(255,255,255,.025);
+  border:1px solid var(--border);
+  cursor:pointer;
+  transition:background .15s,border-color .15s,transform .12s;
+}
+.starter-btn:hover{
+  background:rgba(79,124,255,.09);
+  border-color:rgba(79,124,255,.38);
+  transform:translateY(-1px);
+}
+.starter-en{font-size:13px;font-weight:500;color:var(--text);line-height:1.4}
+.starter-zh{font-size:11.5px;color:var(--dim);margin-top:4px}
+
+/* Message Thread */
+.messages{
+  display:flex;flex-direction:column;gap:22px;
+  padding-bottom:14px;
+}
+.turn-group{
+  display:flex;flex-direction:column;gap:14px;
+}
+
+/* User Message (Right Bubble) */
+.msg-row.user{
+  display:flex;flex-direction:column;align-items:flex-end;
+}
+.user-bubble{
+  max-width:min(78%,620px);
+  background:linear-gradient(135deg,#2b4280,#253668);
+  border:1px solid rgba(110,148,255,.32);
+  color:#f5f7ff;
+  border-radius:18px 18px 5px 18px;
+  padding:11px 16px;
+  font-size:15px;line-height:1.6;
+  white-space:pre-wrap;word-break:break-word;
+  box-shadow:0 6px 20px rgba(0,0,0,.18);
+}
+.user-meta{
+  margin-top:5px;padding-right:4px;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;
+  font-family:var(--mono);font-size:10.5px;color:var(--dim);
+}
+.user-cap-tag{
+  padding:1px 6px;border-radius:999px;
+  background:rgba(139,107,255,.15);border:1px solid rgba(139,107,255,.35);
+  color:#cbbdff;font-size:10px;
+}
+
+/* Assistant Message (Left with Avatar & Name) */
+.msg-row.assistant{
+  display:flex;align-items:flex-start;gap:12px;
+  max-width:100%;
+}
+.asst-avatar{
+  width:32px;height:32px;border-radius:10px;flex:0 0 auto;
+  background:linear-gradient(135deg,#3b6cff,#7a4bff);
+  display:grid;place-items:center;
+  margin-top:2px;
+  box-shadow:0 4px 14px rgba(79,124,255,.26);
+}
+.asst-avatar.thinking{
+  animation:avatarPulse 1.8s ease-in-out infinite;
+}
+@keyframes avatarPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(79,124,255,.55)}
+  50%{box-shadow:0 0 0 7px rgba(79,124,255,0)}
+}
+.asst-col{flex:1 1 auto;min-width:0}
+.asst-head{
+  display:flex;align-items:center;flex-wrap:wrap;gap:7px;
+  margin-bottom:7px;
+}
+.asst-name{font-size:13.5px;font-weight:700;color:#fff}
+.asst-model-tag{
+  font-family:var(--mono);font-size:10.5px;color:#9db6ff;
+  background:rgba(79,124,255,.12);border:1px solid rgba(79,124,255,.26);
+  border-radius:6px;padding:1.5px 6px;
+}
+.asst-time{font-family:var(--mono);font-size:11px;color:var(--dim)}
+
+/* Thinking Harness Box */
+.thinking-card{
+  background:var(--bg-elev);
+  border:1px solid var(--border-md);
+  border-radius:14px;
+  padding:12px 14px;
+  max-width:640px;
+}
+.thinking-top{
+  display:flex;align-items:center;gap:9px;
+}
+.spinner{
+  width:15px;height:15px;border-radius:50%;flex:0 0 auto;
+  border:2px solid rgba(157,182,255,.24);
+  border-top-color:var(--accent);
+  animation:spin .85s linear infinite;
+}
+.thinking-card.away .spinner{
+  border-top-color:var(--warn);
+}
+.thinking-card.sleep .spinner{
+  border-top-color:var(--sleep);
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.thinking-title{
+  font-family:var(--mono);font-size:13px;font-weight:600;color:#dce6ff;
+}
+.thinking-card.away .thinking-title{color:#fde68a}
+.thinking-card.sleep .thinking-title{color:#ddd1ff}
+.thinking-trace{
+  margin-top:9px;padding-top:9px;
+  border-top:1px dashed var(--border);
+  font-family:var(--mono);font-size:11.5px;color:var(--muted);
+  display:flex;flex-direction:column;gap:4px;
+}
+.trace-line{display:flex;align-items:center;gap:7px}
+.trace-ok{color:var(--ok)}
+.trace-run{color:var(--accent)}
+
+/* Dual-section Reply Card (Original + Translation) */
+.reply-card{
+  background:var(--bg-elev);
+  border:1px solid var(--border);
+  border-radius:14px;
+  overflow:hidden;
+  max-width:100%;
+}
+.reply-section{
+  padding:13px 16px;
+}
+.reply-section + .reply-section{
+  border-top:1px dashed var(--border-md);
+  background:rgba(11,14,22,.42);
+}
+.reply-sec-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:6px;
+}
+.reply-sec-label{
+  font-family:var(--mono);font-size:10.5px;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;
+  color:#8ea9f0;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.reply-sec-label.trans{color:#a89bff}
+.reply-sec-zh{
+  font-family:var(--sans);font-size:11px;font-weight:400;
+  letter-spacing:0;text-transform:none;color:var(--dim);
+}
+.reply-text{
+  white-space:pre-wrap;word-break:break-word;
+  font-size:15.5px;line-height:1.68;color:#f4f6fc;
+}
+.reply-text.en{
+  font-size:14.5px;line-height:1.62;color:#c7d2eb;
+}
+.reply-text.pending{
+  color:var(--dim);font-style:italic;
+}
+.stream-caret{
+  display:inline-block;
+  width:7px;height:15px;margin-left:3px;
+  background:var(--accent);border-radius:2px;
+  vertical-align:text-bottom;
+  animation:blink .7s step-end infinite;
+}
+@keyframes blink{50%{opacity:0}}
+
+.asst-foot{
+  margin-top:8px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+}
+.asst-telemetry{
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px;
+  font-family:var(--mono);font-size:11px;color:var(--dim);
+}
+.asst-tel-pill{
+  padding:2px 7px;border-radius:6px;
+  background:rgba(255,255,255,.03);border:1px solid var(--border);
+}
+.asst-actions{display:flex;align-items:center;gap:4px}
+.mini-act{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:4px 8px;border-radius:7px;
+  background:transparent;border:1px solid transparent;
+  color:var(--muted);font-size:11.5px;cursor:pointer;
+  transition:background .13s,border-color .13s,color .13s;
+}
+.mini-act:hover{background:rgba(255,255,255,.06);border-color:var(--border);color:#fff}
+.mini-act.active{color:var(--ok);border-color:rgba(52,211,153,.35);background:var(--ok-soft)}
+
+/* Composer Dock */
+.composer-dock{
+  flex:0 0 auto;
+  padding:8px 18px calc(12px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,rgba(19,22,31,0),var(--bg) 28%);
+}
+.composer-wrap{
+  max-width:820px;margin:0 auto;
+}
+.composer-box{
+  background:var(--bg-input);
+  border:1px solid var(--border-md);
+  border-radius:18px;
+  padding:10px 12px 9px;
+  box-shadow:0 10px 30px rgba(0,0,0,.28);
+  transition:border-color .16s,box-shadow .16s;
+}
+.composer-box:focus-within{
+  border-color:var(--border-hi);
+  box-shadow:0 10px 34px rgba(0,0,0,.36),0 0 0 3px rgba(79,124,255,.14);
+}
+.composer-chips{
+  display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px;
+}
+.composer-chips.show{display:flex}
+.active-mode-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 9px;border-radius:999px;
+  font-size:11.5px;font-weight:500;
+  background:var(--accent-soft);border:1px solid rgba(79,124,255,.35);
+  color:#bdd1ff;
+}
+.active-mode-chip.think{
+  background:var(--violet-soft);border-color:rgba(139,107,255,.38);color:#d7caff;
+}
+.active-mode-chip button{
+  background:none;border:0;color:inherit;cursor:pointer;padding:0 1px;font-size:13px;line-height:1;
+}
+
+.composer-input{
+  width:100%;
+  background:transparent;border:0;outline:0;resize:none;
+  color:#fff;font-size:15px;line-height:1.55;
+  min-height:44px;max-height:170px;
+  padding:2px 4px;
+}
+.composer-input::placeholder{color:var(--dim)}
+
+.composer-bar{
+  margin-top:8px;padding-top:8px;
+  border-top:1px solid rgba(255,255,255,.06);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.tool-btns{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tool-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:5px 10px;border-radius:999px;
+  background:rgba(255,255,255,.035);
+  border:1px solid var(--border);
+  color:var(--text-2);font-size:12px;font-weight:500;
+  cursor:pointer;
+  transition:background .14s,border-color .14s,color .14s;
+}
+.tool-btn:hover{background:rgba(255,255,255,.08);border-color:var(--border-md);color:#fff}
+.tool-btn.on-search{
+  background:var(--accent-soft);border-color:rgba(79,124,255,.45);color:#bdd1ff;
+}
+.tool-btn.on-think{
+  background:var(--violet-soft);border-color:rgba(139,107,255,.48);color:#ddd1ff;
+}
+.tool-btn .zh-sub{margin-left:2px;font-size:10.5px}
+
+.send-group{display:flex;align-items:center;gap:10px;margin-left:auto}
+.cola-rate{
+  font-family:var(--mono);font-size:11px;color:var(--dim);
+}
+.send-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 14px;border-radius:10px;border:0;
+  background:linear-gradient(135deg,#4f7cff,#7256ff);
+  color:#fff;font-size:13px;font-weight:600;cursor:pointer;
+  transition:transform .12s,opacity .15s,box-shadow .15s;
+  box-shadow:0 4px 14px rgba(79,124,255,.32);
+}
+.send-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 18px rgba(79,124,255,.42)}
+.send-btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.send-btn .zh-sub{color:rgba(255,255,255,.78);margin-left:1px}
+
+.composer-disclaimer{
+  margin-top:7px;text-align:center;
+  font-size:11px;color:var(--dim);line-height:1.4;
+}
+
+/* Harness Permission Modal */
 .modal-backdrop{
   position:fixed;inset:0;z-index:1000;
-  background:rgba(3,6,15,.76);backdrop-filter:blur(7px);
-  display:none;align-items:center;justify-content:center;padding:18px;
+  background:rgba(6,8,14,.76);
+  backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;
+  padding:16px;
 }
-.modal-backdrop.open{display:flex;animation:fadeIn .18s ease-out}
+.modal-backdrop.open{display:flex;animation:fadeIn .16s ease-out}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
 .perm-modal{
-  width:100%;max-width:500px;
-  background:linear-gradient(180deg,#111a36,#0a1022);
-  border:1px solid #4864b4;
-  border-radius:18px;padding:22px;
-  box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 0 1px rgba(122,75,255,.22);
-  animation:popIn .2s cubic-bezier(.16,1,.3,1);
+  width:100%;max-width:520px;
+  background:#151926;
+  border:1px solid rgba(251,191,36,.36);
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 28px 80px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.05);
+  animation:popIn .18s cubic-bezier(.16,1,.3,1);
 }
 @keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
-.perm-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.perm-tag{
-  display:inline-flex;align-items:center;gap:6px;
+
+.perm-top-bar{
+  padding:12px 18px;
+  background:linear-gradient(90deg,rgba(251,191,36,.14),rgba(251,191,36,.03));
+  border-bottom:1px solid rgba(251,191,36,.22);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.perm-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  font-family:var(--mono);font-size:11px;font-weight:700;
+  letter-spacing:.08em;color:#fde68a;
+}
+.perm-timer{
+  font-family:var(--mono);font-size:11.5px;color:var(--muted);
+}
+
+.perm-body{padding:18px 20px 20px}
+.perm-title{
+  margin:0;font-size:17px;font-weight:700;color:#fff;line-height:1.35;
+}
+.perm-desc-en{margin:7px 0 0;font-size:13.5px;color:var(--text-2);line-height:1.5}
+.perm-desc-zh{margin:3px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
+
+/* Tool Call Card inside Permission Modal */
+.tool-card{
+  margin:14px 0 16px;
+  background:var(--bg-code);
+  border:1px solid rgba(255,255,255,.11);
+  border-radius:12px;
+  overflow:hidden;
   font-family:var(--mono);
-  font-size:11px;letter-spacing:.12em;color:#fcd34d;
-  background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.38);
-  border-radius:999px;padding:4px 10px;
 }
-.perm-timer{font-family:var(--mono);font-size:12px;color:#8fa3d8}
-.perm-title{margin:14px 0 6px;font-size:20px;line-height:1.3;color:#fff}
-.perm-desc{margin:0 0 14px;font-size:14px;color:var(--muted);line-height:1.55}
-.perm-code{
-  background:#060a16;border:1px solid #26355f;border-radius:12px;padding:12px 14px;
-  font-family:var(--mono);font-size:13px;line-height:1.6;
-  color:#d7e3ff;margin-bottom:16px;
+.tool-card-head{
+  padding:7px 12px;
+  background:rgba(255,255,255,.035);
+  border-bottom:1px solid rgba(255,255,255,.07);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:10.5px;color:var(--muted);
 }
-.perm-code-line{display:flex;gap:10px;align-items:baseline}
-.perm-code-k{color:#6f86bf;min-width:64px;flex:0 0 auto}
-.perm-code-v{color:#eaf0ff;word-break:break-word}
-.perm-code-cmd{color:#93c5fd;font-weight:700}
-.perm-actions{display:grid;grid-template-columns:1fr;gap:9px}
-@media(min-width:480px){.perm-actions{grid-template-columns:1fr 1fr 1fr}}
+.tool-risk{
+  padding:1.5px 6px;border-radius:4px;
+  background:rgba(251,191,36,.14);color:#fde68a;
+  border:1px solid rgba(251,191,36,.3);
+}
+.tool-sig{
+  padding:11px 13px 9px;
+  font-size:14px;font-weight:700;color:#93c5fd;
+  border-bottom:1px dashed rgba(255,255,255,.08);
+  word-break:break-word;
+}
+.tool-sig .fn-ns{color:#c4b5fd}
+.tool-sig .fn-paren{color:var(--muted)}
+.tool-kv{
+  padding:9px 13px 11px;
+  display:flex;flex-direction:column;gap:5px;
+  font-size:12px;line-height:1.5;
+}
+.tool-row{display:flex;gap:10px;align-items:baseline}
+.tool-k{color:var(--dim);min-width:68px;flex:0 0 auto}
+.tool-v{color:#e6ecf8;word-break:break-word}
+.tool-v.cmd{color:#fcd34d;font-weight:600}
+
+.perm-actions{
+  display:grid;grid-template-columns:1fr;gap:8px;
+}
+@media(min-width:480px){
+  .perm-actions{grid-template-columns:1fr 1fr 1fr}
+}
 .perm-btn{
-  border-radius:11px;padding:11px 12px;font-size:14px;font-weight:600;
-  cursor:pointer;border:1px solid transparent;transition:transform .12s,background .15s,border-color .15s;
+  border-radius:11px;padding:10px 12px;
+  font-size:13.5px;font-weight:600;cursor:pointer;
+  border:1px solid transparent;
   display:flex;flex-direction:column;align-items:center;gap:2px;
+  transition:transform .12s,background .14s,border-color .14s;
 }
 .perm-btn small{font-size:11px;font-weight:400;opacity:.85}
-.perm-btn:disabled{opacity:.5;cursor:not-allowed}
 .perm-btn:hover:not(:disabled){transform:translateY(-1px)}
-.perm-btn.allow-once{background:linear-gradient(135deg,#3b6cff,#5b54ff);color:#fff;border-color:#6888ff}
-.perm-btn.always-allow{background:rgba(122,75,255,.16);color:#dfd5ff;border-color:rgba(147,108,255,.55)}
-.perm-btn.always-allow:hover:not(:disabled){background:rgba(122,75,255,.28)}
-.perm-btn.deny{background:rgba(248,113,113,.12);color:#fecaca;border-color:rgba(248,113,113,.45)}
+.perm-btn:disabled{opacity:.45;cursor:not-allowed}
+.perm-btn.allow-once{
+  background:linear-gradient(135deg,#3b6cff,#5e56ff);
+  color:#fff;border-color:rgba(128,158,255,.55);
+}
+.perm-btn.always-allow{
+  background:var(--violet-soft);color:#e4dcff;
+  border-color:rgba(139,107,255,.45);
+}
+.perm-btn.always-allow:hover:not(:disabled){background:rgba(139,107,255,.26)}
+.perm-btn.deny{
+  background:var(--danger-soft);color:#fecaca;
+  border-color:rgba(248,113,113,.42);
+}
 .perm-btn.deny:hover:not(:disabled){background:rgba(248,113,113,.24)}
-.perm-foot{margin-top:12px;font-size:12px;color:#7384b0;text-align:center}
 
-/* Toast */
+.perm-foot{
+  margin-top:12px;font-size:11.5px;color:var(--dim);text-align:center;line-height:1.45;
+}
+
+/* Model Info / API Modal */
+.info-modal{
+  width:100%;max-width:560px;
+  background:#151926;border:1px solid var(--border-md);
+  border-radius:18px;overflow:hidden;
+  box-shadow:0 28px 80px rgba(0,0,0,.72);
+  animation:popIn .16s ease-out;
+}
+.info-head{
+  padding:14px 18px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.info-head h2{margin:0;font-size:15.5px;color:#fff}
+.info-body{padding:16px 18px 18px;max-height:76vh;overflow-y:auto}
+.info-table{
+  width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;
+}
+.info-table td{
+  padding:7px 4px;border-bottom:1px solid var(--border);vertical-align:top;
+}
+.info-table td:first-child{
+  color:var(--muted);width:36%;font-family:var(--mono);font-size:12px;
+}
+.curl-box{
+  background:var(--bg-code);border:1px solid var(--border);
+  border-radius:11px;padding:12px;
+}
+.curl-head{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;
+  font-family:var(--mono);font-size:11px;color:var(--muted);
+}
+.curl-code{
+  margin:0;font-family:var(--mono);font-size:12px;line-height:1.55;
+  color:#bfd2ff;white-space:pre-wrap;word-break:break-all;
+}
+.info-foot{
+  margin-top:14px;font-size:12px;color:var(--dim);line-height:1.55;
+}
+
+/* Toasts */
 .toast-wrap{
-  position:fixed;right:18px;bottom:18px;z-index:1100;
-  display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100vw - 36px));
+  position:fixed;right:16px;bottom:16px;z-index:1200;
+  display:flex;flex-direction:column;gap:8px;
+  max-width:min(380px,calc(100vw - 32px));
+  pointer-events:none;
 }
 .toast{
-  background:#0f1833;border:1px solid #3c528f;color:#ebf1ff;
-  border-radius:12px;padding:11px 14px;font-size:13px;line-height:1.45;
-  box-shadow:0 12px 30px rgba(0,0,0,.45);animation:popIn .18s ease-out;
+  pointer-events:auto;
+  background:#181d2c;border:1px solid var(--border-md);color:#eef2ff;
+  border-radius:12px;padding:10px 13px;font-size:12.5px;line-height:1.45;
+  box-shadow:0 14px 36px rgba(0,0,0,.5);
+  animation:popIn .16s ease-out;
 }
-.toast.ok{border-color:rgba(52,211,153,.55)}
-.toast.deny{border-color:rgba(248,113,113,.55)}
-</style></head><body><main>
-<div class="top-row">
-  <span class="badge">FRONTIER MODEL · NOW SERVING</span>
-  <span class="live-pill" id="live-pill"><span class="dot pulse" id="pill-dot"></span><span id="pill-text">ONLINE</span></span>
-</div>
-<h1>Carbon-Based-100T™</h1>
-<p class="sub">It can do everything a human can do. Because the model <em>is</em> a human.</p>
-<div class="specs">
-  <span>100T synaptic parameters</span><span>86B neurons</span><span>0% GPU</span>
-  <span>Latency: carbon-grade</span><span>Billing: cola</span><span>Weights: biologically closed</span>
-</div>
+.toast.ok{border-color:rgba(52,211,153,.5)}
+.toast.deny{border-color:rgba(248,113,113,.5)}
+.toast.warn{border-color:rgba(251,191,36,.45)}
 
-<section class="status-banner" id="status-banner" aria-live="polite">
-  <div class="status-main">
-    <span class="status-emoji" id="banner-emoji">⚡</span>
-    <div>
-      <div class="status-title" id="banner-title">Online · Ready for carbon inference</div>
-      <div class="status-sub" id="banner-sub">Status synced live from the human operator console</div>
+/* Mobile Responsive */
+@media(max-width:860px){
+  .sidebar{
+    position:fixed;top:0;bottom:0;left:0;
+    width:min(84vw,300px);flex:none;
+    margin-left:0 !important;
+    transform:translateX(-100%);
+    box-shadow:20px 0 60px rgba(0,0,0,.6);
+  }
+  .app-shell.mobile-sidebar-open .sidebar{
+    transform:translateX(0);
+  }
+  .app-shell.mobile-sidebar-open .sidebar-scrim{
+    display:block;
+  }
+  .topbar{padding:0 10px;height:52px}
+  .model-trigger{padding:5px 7px;gap:5px}
+  .model-trigger-name{max-width:145px;font-size:13px}
+  .model-badge{display:none}
+  .tb-btn .btn-label,.tb-btn .zh-sub{display:none}
+  .status-banner{padding:7px 12px}
+  .chat-scroll{padding:16px 12px 14px}
+  .starters{grid-template-columns:1fr}
+  .user-bubble{max-width:88%}
+  .msg-row.assistant{gap:9px}
+  .asst-avatar{width:28px;height:28px;border-radius:8px}
+  .composer-dock{padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+  .cola-rate{display:none}
+  .tool-btn{padding:5px 8px;font-size:11.5px}
+  .tool-btn .zh-sub{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="app-shell" id="app-shell">
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+
+  <!-- Left Sidebar -->
+  <aside class="sidebar" id="sidebar" aria-label="Chat history and model info">
+    <div class="sb-top">
+      <div class="sb-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"></ellipse>
+            <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"></ellipse>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">Carbon-Based-100T™</div>
+          <div class="brand-sub">AI HARNESS · LIVE HUMAN</div>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" id="sb-close-btn" title="Collapse sidebar · 收起侧栏" aria-label="Collapse sidebar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+          <line x1="9" y1="3" x2="9" y2="21"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sb-new-wrap">
+      <button type="button" class="new-chat-btn" id="new-chat-btn">
+        <span class="new-chat-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>New chat<span class="zh-sub">新对话</span></span>
+        </span>
+        <span class="kbd-hint">NEW</span>
+      </button>
+    </div>
+
+    <div class="sb-section-label">
+      <span>Recent chats <span class="zh-sub">历史会话</span></span>
+      <span id="history-count" style="font-family:var(--mono)">1</span>
+    </div>
+    <div class="sb-history" id="history-list"></div>
+
+    <!-- Model Info Card in Sidebar -->
+    <div class="sb-model-card">
+      <div class="sb-mc-head">
+        <span class="sb-mc-title">Model Info · 模型参数</span>
+        <button type="button" class="sb-mc-link" id="open-card-from-sb">API &amp; Card →</button>
+      </div>
+      <div class="sb-mc-grid">
+        <div class="sb-mc-item">
+          <span class="sb-mc-k">Params 参数</span>
+          <span class="sb-mc-v">100T / 86B</span>
+        </div>
+        <div class="sb-mc-item">
+          <span class="sb-mc-k">Compute 算力</span>
+          <span class="sb-mc-v">0% GPU</span>
+        </div>
+        <div class="sb-mc-item">
+          <span class="sb-mc-k">Latency 延迟</span>
+          <span class="sb-mc-v">Carbon-grade</span>
+        </div>
+        <div class="sb-mc-item">
+          <span class="sb-mc-k">Billing 计费</span>
+          <span class="sb-mc-v">Cola 可乐</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-foot">
+      <span id="sb-session-id" title="Current visitor session ID">v_…</span>
+      <span class="sb-foot-cola" id="sb-cola-spent" title="Session cola consumption">🥤 0.0 cola</span>
+    </div>
+  </aside>
+
+  <!-- Main Chat Workspace -->
+  <div class="main-pane">
+    <header class="topbar">
+      <div class="tb-left">
+        <button type="button" class="icon-btn" id="sb-toggle-btn" title="Toggle sidebar · 展开/收起侧栏" aria-label="Toggle sidebar">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+
+        <!-- Model Selector Dropdown -->
+        <div class="model-picker" id="model-picker">
+          <button type="button" class="model-trigger" id="model-trigger" aria-haspopup="listbox" aria-expanded="false">
+            <span class="model-trigger-name" id="active-model-name">carbon-based-100t-instruct</span>
+            <span class="model-badge" id="active-model-badge">100T</span>
+            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="model-menu" id="model-menu" role="listbox" aria-label="Select model">
+            <div class="model-menu-head">
+              <span>Select carbon checkpoint <span class="zh-sub">选择模型版本</span></span>
+              <span style="font-family:var(--mono);font-size:10px">LIVE</span>
+            </div>
+            <div id="model-options"></div>
+            <div class="model-menu-foot">
+              Disclaimer: every checkpoint routes to the exact same human on his phone. · 声明：选哪个版本背后都是同一个真人。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tb-right">
+        <span class="status-pill" id="live-pill" title="Live biological model state">
+          <span class="dot pulse" id="pill-dot"></span>
+          <span id="pill-text">ONLINE</span>
+        </span>
+        <button type="button" class="tb-btn" id="open-card-btn" title="Model specs & OpenAI API · 模型信息卡与API">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span class="btn-label">Model Card</span><span class="zh-sub">参数/API</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Status Banner -->
+    <section class="status-banner" id="status-banner" aria-live="polite">
+      <div class="sb-ban-left">
+        <span class="sb-ban-emoji" id="banner-emoji">⚡</span>
+        <div class="sb-ban-texts">
+          <div class="sb-ban-title" id="banner-title">Online · Ready for carbon inference</div>
+          <div class="sb-ban-sub" id="banner-sub">Human weights online · 在线干活中，随时接收推理请求</div>
+        </div>
+      </div>
+      <div class="sb-ban-right">
+        <span class="tel-chip" id="queue-chip">queue: 0</span>
+        <span class="tel-chip" id="state-chip">state: online</span>
+      </div>
+      <div class="always-strip" id="always-row"></div>
+    </section>
+
+    <!-- Center Chat Stream -->
+    <main class="chat-scroll" id="chat-scroll">
+      <div class="chat-container">
+        <!-- Welcome Empty State -->
+        <section class="welcome" id="welcome-view">
+          <div class="welcome-avatar" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"></ellipse>
+              <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"></ellipse>
+            </svg>
+          </div>
+          <h1>Carbon-Based-100T™</h1>
+          <p class="welcome-sub">It can do everything a human can do. Because the model <em>is</em> a human.</p>
+          <p class="welcome-sub-zh">全球首个 100T 碳基大模型 · 你的每条提问都会实时派发给模型本尊真人手打回复</p>
+
+          <div class="spec-card">
+            <div class="spec-card-head">
+              <span class="spec-card-title">Active Runtime · 模型信息卡</span>
+              <span style="font-family:var(--mono);font-size:11px;color:var(--ok)">● Fly.io Sprites Gateway</span>
+            </div>
+            <div class="spec-pills">
+              <span class="spec-pill"><strong>100T</strong> synaptic params</span>
+              <span class="spec-pill"><strong>86B</strong> neurons</span>
+              <span class="spec-pill"><strong>0% GPU</strong> carbon compute</span>
+              <span class="spec-pill">Latency: <strong>carbon-grade</strong></span>
+              <span class="spec-pill">Billing: <strong>0.3 cola / turn</strong></span>
+              <span class="spec-pill">Weights: <strong>biologically closed</strong></span>
+            </div>
+          </div>
+
+          <div class="starters" id="starter-grid">
+            <button type="button" class="starter-btn" data-prompt="Are you really a human right now? What did you have for lunch?">
+              <div class="starter-en">Are you really a human right now? What did you have for lunch?</div>
+              <div class="starter-zh">测试真人本尊 · 问问今天午饭吃的啥</div>
+            </button>
+            <button type="button" class="starter-btn" data-prompt="Write a 1-sentence motivational quote, but sound slightly tired.">
+              <div class="starter-en">Write a 1-sentence motivational quote, but sound slightly tired.</div>
+              <div class="starter-zh">创意推理 · 写一句略带疲惫的励志金句</div>
+            </button>
+            <button type="button" class="starter-btn" data-prompt="ping — benchmark your current carbon latency in seconds.">
+              <div class="starter-en">ping — benchmark your current carbon latency in seconds.</div>
+              <div class="starter-zh">延迟压测 · 测测真人的实时响应速度</div>
+            </button>
+            <button type="button" class="starter-btn" data-prompt="Explain why 0% GPU is better than 10,000 H100s in two sentences.">
+              <div class="starter-en">Explain why 0% GPU is better than 10,000 H100s in two sentences.</div>
+              <div class="starter-zh">碳基哲学 · 两句话论证 0% GPU 优势</div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Active Conversation Messages -->
+        <div class="messages" id="messages-list" style="display:none"></div>
+      </div>
+    </main>
+
+    <!-- Bottom Composer -->
+    <div class="composer-dock">
+      <div class="composer-wrap">
+        <div class="composer-box">
+          <div class="composer-chips" id="composer-chips"></div>
+          <textarea
+            id="q"
+            class="composer-input"
+            rows="1"
+            placeholder="Message Carbon-Based-100T… (Enter to send · 回车发送，Shift+Enter 换行)"
+          ></textarea>
+          <div class="composer-bar">
+            <div class="tool-btns">
+              <button type="button" class="tool-btn" id="btn-attach" title="Attach file · 附件（装饰性彩蛋按钮）">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                </svg>
+                <span>Attach<span class="zh-sub">附件</span></span>
+              </button>
+              <button type="button" class="tool-btn" id="btn-search" title="Web search · 联网搜索（看真人心情）">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="2" y1="12" x2="22" y2="12"></line>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+                <span>Search<span class="zh-sub">联网</span></span>
+              </button>
+              <button type="button" class="tool-btn" id="btn-think" title="Deep think · 深度思考（发呆时间加倍）">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.54"></path>
+                  <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.54"></path>
+                </svg>
+                <span>Deep Think<span class="zh-sub">深度思考</span></span>
+              </button>
+            </div>
+            <div class="send-group">
+              <span class="cola-rate" id="composer-cola-hint">~0.3 cola / msg</span>
+              <button type="button" class="send-btn" id="go" disabled>
+                <span>Send<span class="zh-sub">发送</span></span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="19" x2="12" y2="5"></line>
+                  <polyline points="5 12 12 5 19 12"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="composer-disclaimer" id="status-line">
+          Carbon-Based-100T can make mistakes, get hungry, or fall asleep. Replies return Original Chinese + faithful English translation.
+        </div>
+      </div>
     </div>
   </div>
-  <div class="status-meta">
-    <span class="meta-chip" id="queue-chip">queue: 0</span>
-    <span class="meta-chip" id="state-chip">state: online</span>
-  </div>
-  <div class="always-row" id="always-row" style="display:none"></div>
-</section>
-
-<div class="card">
-  <div class="session-bar">
-    <span id="visitor-chip">session: …</span>
-    <button type="button" class="ghost-btn" id="new-visitor-btn" title="Start a fresh visitor session ID">New session</button>
-  </div>
-  <div class="thread" id="out"></div>
-  <textarea id="q" rows="3" placeholder="Ask the model anything… (Ctrl+Enter to submit)"></textarea>
-  <div class="ask-actions">
-    <span class="ask-hint">Follow-ups stay in your conversation · Chinese original + faithful EN</span>
-    <button class="primary" id="go">Run inference</button>
-  </div>
-  <div id="status"></div>
 </div>
 
-<div class="card">
-  <p style="margin:0 0 8px;color:#aab6d8">Or call the human from your terminal:</p>
-  <code>curl -X POST /v1/chat/completions -d '{"model":"carbon-based-100t-instruct","messages":[{"role":"user","content":"hi"}]}'</code>
-</div>
-
-<footer>Powered by Fly.io Sprites + Sprites Connectors. The gateway dispatches your
-prompt to the model's console &amp; phone; his original Chinese reply is shown with a faithful
-English translation. No rewriting. Sleep is a feature, not downtime — unless you deny his sleep request.</footer>
-
+<!-- Harness Tool-Call Permission Modal -->
 <div class="modal-backdrop" id="perm-backdrop" role="dialog" aria-modal="true" aria-labelledby="perm-title">
   <div class="perm-modal">
-    <div class="perm-head">
-      <span class="perm-tag">⚠ PERMISSION REQUEST · TOOL CALL</span>
+    <div class="perm-top-bar">
+      <span class="perm-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        APPROVAL REQUIRED · 权限审批
+      </span>
       <span class="perm-timer" id="perm-timer">just now</span>
     </div>
-    <h2 class="perm-title" id="perm-title">Carbon-Based-100T™ wants to run /睡觉</h2>
-    <p class="perm-desc" id="perm-desc"></p>
-    <div class="perm-code">
-      <div class="perm-code-line"><span class="perm-code-k">command</span><span class="perm-code-v perm-code-cmd" id="perm-cmd"></span></div>
-      <div class="perm-code-line"><span class="perm-code-k">tool</span><span class="perm-code-v" id="perm-tool"></span></div>
-      <div class="perm-code-line"><span class="perm-code-k">effect</span><span class="perm-code-v" id="perm-effect"></span></div>
-      <div class="perm-code-line" id="perm-note-row" style="display:none"><span class="perm-code-k">note</span><span class="perm-code-v" id="perm-note"></span></div>
+    <div class="perm-body">
+      <h2 class="perm-title" id="perm-title">Carbon-Based-100T wants to call a biological tool</h2>
+      <p class="perm-desc-en" id="perm-desc-en"></p>
+      <p class="perm-desc-zh" id="perm-desc-zh"></p>
+
+      <div class="tool-card">
+        <div class="tool-card-head">
+          <span>TOOL CALL · 工具调用</span>
+          <span class="tool-risk">SIDE EFFECT: AWAY</span>
+        </div>
+        <div class="tool-sig" id="perm-tool-sig">biological.enter_sleep()</div>
+        <div class="tool-kv">
+          <div class="tool-row"><span class="tool-k">command</span><span class="tool-v cmd" id="perm-cmd"></span></div>
+          <div class="tool-row"><span class="tool-k">action</span><span class="tool-v" id="perm-action"></span></div>
+          <div class="tool-row"><span class="tool-k">effect</span><span class="tool-v" id="perm-effect"></span></div>
+          <div class="tool-row" id="perm-note-row" style="display:none"><span class="tool-k">note</span><span class="tool-v" id="perm-note"></span></div>
+        </div>
+      </div>
+
+      <div class="perm-actions">
+        <button type="button" class="perm-btn allow-once" data-decision="allow_once">
+          Allow once<small>允许一次</small>
+        </button>
+        <button type="button" class="perm-btn always-allow" data-decision="always_allow">
+          Always allow<small>始终允许</small>
+        </button>
+        <button type="button" class="perm-btn deny" data-decision="deny">
+          Deny<small>拒绝</small>
+        </button>
+      </div>
+      <div class="perm-foot">
+        The model cannot take a break until you approve (or it ignores you). · 不批准的话，真人原则上只能继续干活。
+      </div>
     </div>
-    <div class="perm-actions">
-      <button class="perm-btn allow-once" data-decision="allow_once">允许一次<small>Allow once</small></button>
-      <button class="perm-btn always-allow" data-decision="always_allow">始终允许<small>Always allow</small></button>
-      <button class="perm-btn deny" data-decision="deny">拒绝<small>Deny</small></button>
+  </div>
+</div>
+
+<!-- Model Card & OpenAI API Modal -->
+<div class="modal-backdrop" id="info-backdrop" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+  <div class="info-modal">
+    <div class="info-head">
+      <h2 id="info-modal-title">Carbon-Based-100T™ · Model Card &amp; API</h2>
+      <button type="button" class="icon-btn" id="info-close-btn" aria-label="Close modal">✕</button>
     </div>
-    <div class="perm-foot">The model cannot take a break until you approve (or it ignores you).</div>
+    <div class="info-body">
+      <table class="info-table">
+        <tr><td>Architecture</td><td>Carbon, biologically closed weights (人类本尊)</td></tr>
+        <tr><td>Parameters</td><td>~100T synapses / 86B neurons (~2B effective before coffee)</td></tr>
+        <tr><td>Compute</td><td>0% GPU · 100% biological glucose metabolism</td></tr>
+        <tr><td>Context Window</td><td>Whatever he had for lunch</td></tr>
+        <tr><td>Latency</td><td>Carbon-grade (seconds to hours, depends on sleep/mood)</td></tr>
+        <tr><td>Billing</td><td>0.3 cola / turn (no corporate cola trademark)</td></tr>
+        <tr><td>Output Format</td><td>Original Chinese + faithful English translation (no rewriting)</td></tr>
+        <tr><td>Availability</td><td>Controlled by model via biological tool calls (requires user approval)</td></tr>
+      </table>
+
+      <div class="curl-box">
+        <div class="curl-head">
+          <span>OpenAI-Compatible Endpoint · 终端直连真人</span>
+          <button type="button" class="mini-act" id="copy-curl-btn">Copy cURL <span class="zh-sub">复制</span></button>
+        </div>
+        <pre class="curl-code" id="curl-snippet">curl -X POST https://carbon-based-100t-cabx2.sprites.app/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"model":"carbon-based-100t-instruct","messages":[{"role":"user","content":"hi"}]}'</pre>
+      </div>
+
+      <div class="info-foot">
+        Powered by Fly.io Sprites + Sprites Connectors. The gateway dispatches your prompt to the model's operator console &amp; phone; his original Chinese reply is displayed verbatim alongside a faithful English translation.
+      </div>
+    </div>
   </div>
 </div>
 
@@ -310,7 +1352,63 @@ English translation. No rewriting. Sleep is a feature, not downtime — unless y
 
 <script>
 const $ = id => document.getElementById(id);
+
 const VISITOR_KEY = "cb100t_visitor_id";
+const HISTORY_KEY = "cb100t_chat_history";
+const MODEL_KEY = "cb100t_selected_model";
+
+const MODEL_CATALOG = [
+  {
+    id: "carbon-based-100t-instruct",
+    name: "carbon-based-100t-instruct",
+    badge: "100T",
+    tag: "DEFAULT",
+    tagClass: "",
+    cola: 0.3,
+    desc: "Full biological consciousness. Best for real tasks while awake.",
+    zh: "标准清醒版 · 默认主力，清醒状态下推理最强",
+  },
+  {
+    id: "carbon-based-100t-mini-sleep",
+    name: "carbon-based-100t-mini-睡觉版",
+    badge: "MINI",
+    tag: "SLEEP",
+    tagClass: "sleep",
+    cola: 0.1,
+    desc: "Half-asleep weights. Shorter replies, higher grumpiness, occasional typos.",
+    zh: "迷你睡觉版 · 迷糊敷衍但非常省可乐",
+  },
+  {
+    id: "carbon-based-100t-thinking-cola",
+    name: "carbon-based-100t-thinking-可乐版",
+    badge: "THINK",
+    tag: "REASONING",
+    tagClass: "think",
+    cola: 1.0,
+    desc: "Extended glucose chain-of-thought. Requires iced cola injection.",
+    zh: "深度思考可乐版 · 喝冰可乐拉长思考链路",
+  },
+  {
+    id: "carbon-based-100t-pro-lunch",
+    name: "carbon-based-100t-pro-饭后版",
+    badge: "PRO",
+    tag: "LEGACY",
+    tagClass: "",
+    cola: 0.5,
+    desc: "Post-lunch blood-sugar dip. Context window equals what he ate.",
+    zh: "饭后昏沉版 · 上下文窗口约等于午饭内容",
+  },
+  {
+    id: "carbon-based-100t-turbo-moyu",
+    name: "carbon-based-100t-turbo-摸鱼版",
+    badge: "TURBO",
+    tag: "FAST",
+    tagClass: "fast",
+    cola: 0.2,
+    desc: "Ultra-fast low-effort completions typed while scrolling memes.",
+    zh: "摸鱼极速版 · 边刷手机边回，质量随缘",
+  },
+];
 
 function generateVisitorId() {
   if (window.crypto?.randomUUID) {
@@ -329,26 +1427,102 @@ function loadOrCreateVisitorId() {
   return id;
 }
 
+function loadHistory() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    if (Array.isArray(raw)) {
+      return raw.filter(item => item && typeof item.visitorId === "string" && item.visitorId.length >= 4);
+    }
+  } catch {}
+  return [];
+}
+
+function saveHistory() {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(chatHistory.slice(0, 40))); } catch {}
+}
+
+function loadSelectedModel() {
+  try {
+    const saved = localStorage.getItem(MODEL_KEY);
+    if (saved && MODEL_CATALOG.some(m => m.id === saved)) return saved;
+  } catch {}
+  return MODEL_CATALOG[0].id;
+}
+
 let visitorId = loadOrCreateVisitorId();
-let currentStatusData = { status: "online", statusText: "Online · Ready for carbon inference", statusEmoji: "⚡", queue: 0 };
+let chatHistory = loadHistory();
+let selectedModelId = loadSelectedModel();
+let currentStatusData = {
+  status: "online",
+  statusText: "Online · Ready for carbon inference",
+  statusEmoji: "⚡",
+  statusLabelZh: "在线干活中",
+  queue: 0,
+};
+
+let sessionMessages = [];
+let sessionPollTimer = null;
 let activePermission = null;
 let seenResultId = null;
 let submittingPermission = false;
-let sessionMessages = [];
-let sessionPollTimer = null;
-let lastThreadFp = "";
+let isSending = false;
 
-function updateVisitorChip() {
-  $("visitor-chip").textContent = `session: ${visitorId}`;
+// Fake harness composer toggles
+let searchModeOn = false;
+let deepThinkModeOn = false;
+const turnMetaByJobId = new Map(); // client-only tags for newly sent turns (model name, fake toggles)
+
+// Incremental rendering & typewriter streaming state
+let activeSessionLoaded = false;
+const renderedJobs = new Map(); // jobId -> { status, replyZh, replyEn, node }
+const watchedWaitingIds = new Set(); // jobs observed waiting so they stream when answered
+const streamTimers = new Map(); // jobId -> interval/timeout id
+
+function getSelectedModel() {
+  return MODEL_CATALOG.find(m => m.id === selectedModelId) || MODEL_CATALOG[0];
 }
-updateVisitorChip();
+
+function ensureHistoryEntry(vid) {
+  let entry = chatHistory.find(c => c.visitorId === vid);
+  if (!entry) {
+    entry = {
+      visitorId: vid,
+      title: "New chat",
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      messageCount: 0,
+      waitingCount: 0,
+    };
+    chatHistory.unshift(entry);
+    saveHistory();
+  }
+  return entry;
+}
+
+ensureHistoryEntry(visitorId);
 
 function showToast(msg, kind = "") {
   const el = document.createElement("div");
   el.className = "toast" + (kind ? " " + kind : "");
   el.textContent = msg;
   $("toast-wrap").appendChild(el);
-  setTimeout(() => { el.remove(); }, 4200);
+  setTimeout(() => el.remove(), 4200);
+}
+
+function fmtClock(ts) {
+  if (!ts) return "";
+  const d = new Date(ts);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+function fmtRelDate(ts) {
+  if (!ts) return "";
+  const diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diff < 60) return "just now";
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+  const d = new Date(ts);
+  return `${d.getMonth() + 1}/${d.getDate()}`;
 }
 
 function classifyStatus(key) {
@@ -358,22 +1532,262 @@ function classifyStatus(key) {
   return "away";
 }
 
+function isMobileViewport() {
+  return window.innerWidth <= 860;
+}
+
+function closeMobileSidebar() {
+  $("app-shell").classList.remove("mobile-sidebar-open");
+}
+
+function toggleSidebar() {
+  if (isMobileViewport()) {
+    $("app-shell").classList.toggle("mobile-sidebar-open");
+  } else {
+    $("app-shell").classList.toggle("sidebar-collapsed");
+  }
+}
+
+$("sb-toggle-btn").addEventListener("click", toggleSidebar);
+$("sb-close-btn").addEventListener("click", () => {
+  if (isMobileViewport()) closeMobileSidebar();
+  else $("app-shell").classList.add("sidebar-collapsed");
+});
+$("sidebar-scrim").addEventListener("click", closeMobileSidebar);
+
+// Model Picker Dropdown
+function renderModelPicker() {
+  const active = getSelectedModel();
+  $("active-model-name").textContent = active.name;
+  $("active-model-badge").textContent = active.badge;
+  const effectiveCola = +(active.cola + (deepThinkModeOn ? 0.2 : 0)).toFixed(1);
+  $("composer-cola-hint").textContent = `~${effectiveCola} cola / msg`;
+
+  const wrap = $("model-options");
+  wrap.innerHTML = "";
+  for (const m of MODEL_CATALOG) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.role = "option";
+    btn.ariaSelected = String(m.id === active.id);
+    btn.className = "model-opt" + (m.id === active.id ? " selected" : "");
+
+    const top = document.createElement("div");
+    top.className = "mo-top";
+
+    const nameSpan = document.createElement("span");
+    nameSpan.className = "mo-name";
+    nameSpan.textContent = m.name;
+
+    const tagSpan = document.createElement("span");
+    tagSpan.className = "mo-tag" + (m.tagClass ? " " + m.tagClass : "");
+    tagSpan.textContent = m.tag;
+    nameSpan.appendChild(tagSpan);
+
+    const costSpan = document.createElement("span");
+    costSpan.className = "mo-cost";
+    costSpan.textContent = `${m.cola} cola`;
+
+    top.appendChild(nameSpan);
+    top.appendChild(costSpan);
+
+    const desc = document.createElement("div");
+    desc.className = "mo-desc";
+    desc.textContent = m.desc;
+
+    const zh = document.createElement("div");
+    zh.className = "mo-zh";
+    zh.textContent = m.zh;
+
+    btn.appendChild(top);
+    btn.appendChild(desc);
+    btn.appendChild(zh);
+
+    btn.addEventListener("click", () => {
+      selectedModelId = m.id;
+      try { localStorage.setItem(MODEL_KEY, m.id); } catch {}
+      $("model-picker").classList.remove("open");
+      $("model-trigger").setAttribute("aria-expanded", "false");
+      renderModelPicker();
+      if (m.id === "carbon-based-100t-instruct") {
+        showToast(`Switched to ${m.name} · 已切回标准清醒版`, "ok");
+      } else {
+        showToast(`Switched to ${m.name} (still routed to the exact same human) · 已切换（背后还是同一人）`, "");
+      }
+    });
+    wrap.appendChild(btn);
+  }
+}
+
+$("model-trigger").addEventListener("click", e => {
+  e.stopPropagation();
+  const open = $("model-picker").classList.toggle("open");
+  $("model-trigger").setAttribute("aria-expanded", String(open));
+});
+document.addEventListener("click", e => {
+  if (!$("model-picker").contains(e.target)) {
+    $("model-picker").classList.remove("open");
+    $("model-trigger").setAttribute("aria-expanded", "false");
+  }
+});
+
+// Sidebar History Rendering
+function renderSidebarHistory() {
+  $("sb-session-id").textContent = visitorId;
+  $("history-count").textContent = String(chatHistory.length);
+  const doneCount = sessionMessages.filter(m => m.status === "done").length;
+  const colaSpent = (doneCount * getSelectedModel().cola).toFixed(1);
+  $("sb-cola-spent").textContent = `🥤 ${colaSpent} cola`;
+
+  const list = $("history-list");
+  list.innerHTML = "";
+  for (const item of chatHistory) {
+    const isActive = item.visitorId === visitorId;
+    const row = document.createElement("div");
+    row.className = "chat-item" + (isActive ? " active" : "") + (item.waitingCount > 0 ? " waiting" : "");
+    row.tabIndex = 0;
+    row.setAttribute("role", "button");
+
+    const dot = document.createElement("span");
+    dot.className = "chat-item-dot";
+
+    const body = document.createElement("div");
+    body.className = "chat-item-body";
+
+    const title = document.createElement("div");
+    title.className = "chat-item-title";
+    title.textContent = item.title || "New chat";
+
+    const meta = document.createElement("div");
+    meta.className = "chat-item-meta";
+    const turnsText = item.waitingCount > 0
+      ? `thinking… · ${item.messageCount} turns`
+      : (item.messageCount > 0 ? `${item.messageCount} turn${item.messageCount > 1 ? "s" : ""}` : "empty");
+    meta.textContent = `${turnsText} · ${fmtRelDate(item.updatedAt)}`;
+
+    body.appendChild(title);
+    body.appendChild(meta);
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "chat-item-del";
+    del.title = "Remove from sidebar · 从列表移除";
+    del.textContent = "×";
+    del.addEventListener("click", e => {
+      e.stopPropagation();
+      removeHistoryItem(item.visitorId);
+    });
+
+    row.appendChild(dot);
+    row.appendChild(body);
+    row.appendChild(del);
+
+    const activate = () => {
+      if (item.visitorId !== visitorId) {
+        switchToSession(item.visitorId);
+      }
+      closeMobileSidebar();
+    };
+    row.addEventListener("click", activate);
+    row.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        activate();
+      }
+    });
+
+    list.appendChild(row);
+  }
+}
+
+function removeHistoryItem(vid) {
+  chatHistory = chatHistory.filter(c => c.visitorId !== vid);
+  if (vid === visitorId) {
+    if (chatHistory.length > 0) {
+      switchToSession(chatHistory[0].visitorId);
+    } else {
+      startNewChat(true);
+    }
+  } else {
+    saveHistory();
+    renderSidebarHistory();
+  }
+}
+
+function clearAllStreams() {
+  for (const timer of streamTimers.values()) clearInterval(timer);
+  streamTimers.clear();
+}
+
+function switchToSession(nextVid) {
+  if (sessionPollTimer) { clearInterval(sessionPollTimer); sessionPollTimer = null; }
+  clearAllStreams();
+  renderedJobs.clear();
+  watchedWaitingIds.clear();
+  activeSessionLoaded = false;
+
+  visitorId = nextVid;
+  try { localStorage.setItem(VISITOR_KEY, visitorId); } catch {}
+  ensureHistoryEntry(visitorId);
+  sessionMessages = [];
+  $("messages-list").innerHTML = "";
+  renderThreadView();
+  renderSidebarHistory();
+
+  pollSession().then(() => {
+    if (sessionMessages.some(m => m.status === "waiting")) ensureSessionPolling();
+  });
+}
+
+function startNewChat(force = false) {
+  if (!force && sessionMessages.length === 0) {
+    closeMobileSidebar();
+    $("q").focus();
+    showToast("Already in a fresh chat · 当前已是新对话", "");
+    return;
+  }
+  const newVid = generateVisitorId();
+  if (sessionPollTimer) { clearInterval(sessionPollTimer); sessionPollTimer = null; }
+  clearAllStreams();
+  renderedJobs.clear();
+  watchedWaitingIds.clear();
+  activeSessionLoaded = true;
+
+  visitorId = newVid;
+  try { localStorage.setItem(VISITOR_KEY, visitorId); } catch {}
+  ensureHistoryEntry(visitorId);
+  sessionMessages = [];
+  $("messages-list").innerHTML = "";
+  renderThreadView();
+  renderSidebarHistory();
+  closeMobileSidebar();
+  $("q").focus();
+  showToast(`New chat started (${visitorId}) · 已新建会话`, "");
+}
+
+$("new-chat-btn").addEventListener("click", () => startNewChat(false));
+
+// Status Rendering & Permission Modal
 function renderStatus(data) {
   currentStatusData = data;
   const cls = classifyStatus(data.status);
+
   const dot = $("pill-dot");
   dot.className = "dot pulse" + (cls === "online" ? "" : " " + cls);
-  $("pill-text").textContent = (data.status || "online").toUpperCase();
+  const pill = $("live-pill");
+  pill.className = "status-pill" + (cls === "online" ? "" : " state-" + cls);
+  const zhStatusShort = data.statusLabelZh || data.status || "在线";
+  $("pill-text").textContent = `${(data.status || "online").toUpperCase()} · ${zhStatusShort}`;
 
   const banner = $("status-banner");
   banner.className = "status-banner" + (cls === "online" ? "" : " state-" + cls);
   $("banner-emoji").textContent = data.statusEmoji || (cls === "online" ? "⚡" : "🧠");
   $("banner-title").textContent = data.statusText || ("Model status: " + data.status);
   $("banner-sub").textContent = data.statusNote
-    ? `Model note: “${data.statusNote}”`
+    ? `Model note: “${data.statusNote}” · 当前状态：${zhStatusShort}`
     : (data.status === "online"
-        ? "Human weights online · live inference ready"
-        : `当前状态：${data.statusLabelZh || data.status} · Prompts still enter your conversation queue`);
+        ? "Human weights online · 在线干活中，提问将实时派发到真人操作台"
+        : `当前状态：${zhStatusShort} · Prompts still queue in your conversation`);
 
   $("queue-chip").textContent = `queue: ${data.queue ?? 0}`;
   $("state-chip").textContent = `state: ${data.status || "online"}`;
@@ -381,10 +1795,10 @@ function renderStatus(data) {
   const alwaysRow = $("always-row");
   const list = Array.isArray(data.alwaysAllowed) ? data.alwaysAllowed : [];
   if (list.length > 0) {
-    alwaysRow.style.display = "flex";
+    alwaysRow.classList.add("show");
     alwaysRow.innerHTML = "";
     const label = document.createElement("span");
-    label.textContent = "Always allowed:";
+    label.textContent = "Always allowed (始终允许):";
     alwaysRow.appendChild(label);
     for (const key of list) {
       const chip = document.createElement("span");
@@ -393,15 +1807,15 @@ function renderStatus(data) {
       txt.textContent = key;
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.title = "Revoke Always Allow for " + key;
+      btn.title = "Revoke Always Allow · 撤销始终允许";
       btn.textContent = "×";
-      btn.onclick = () => revokeAlwaysAllow(key);
+      btn.addEventListener("click", () => revokeAlwaysAllow(key));
       chip.appendChild(txt);
       chip.appendChild(btn);
       alwaysRow.appendChild(chip);
     }
   } else {
-    alwaysRow.style.display = "none";
+    alwaysRow.classList.remove("show");
     alwaysRow.innerHTML = "";
   }
 
@@ -416,21 +1830,48 @@ function renderStatus(data) {
     const isInitial = seenResultId === null;
     seenResultId = res.id;
     if (!isInitial && res.decision === "auto_allowed") {
-      showToast(`Auto-allowed ${res.command} (Always Allow) → ${res.activeText}`, "ok");
+      showToast(`Auto-allowed ${res.toolCall || res.command} (Always allow) → ${res.activeText}`, "ok");
+    } else if (!isInitial && res.decision === "cancelled") {
+      showToast(`Model cancelled ${res.command} request · 模型撤回了权限申请`, "");
     }
   }
+
   updateWaitingTickers();
+}
+
+function renderFormattedToolSig(el, toolCall) {
+  const raw = String(toolCall || "biological.unknown()");
+  el.textContent = "";
+  const dotIdx = raw.indexOf(".");
+  const parenIdx = raw.indexOf("(");
+  if (dotIdx > 0 && parenIdx > dotIdx) {
+    const ns = document.createElement("span");
+    ns.className = "fn-ns";
+    ns.textContent = raw.slice(0, dotIdx + 1);
+    const fn = document.createElement("span");
+    fn.textContent = raw.slice(dotIdx + 1, parenIdx);
+    const parens = document.createElement("span");
+    parens.className = "fn-paren";
+    parens.textContent = raw.slice(parenIdx);
+    el.appendChild(ns);
+    el.appendChild(fn);
+    el.appendChild(parens);
+  } else {
+    el.textContent = raw;
+  }
 }
 
 function openPermissionModal(perm) {
   const isNew = !activePermission || activePermission.id !== perm.id;
   activePermission = perm;
   if (isNew) {
-    $("perm-title").textContent = `${perm.emoji || "⚠"} Carbon-Based-100T™ wants to run ${perm.command} (${perm.labelEn})`;
-    $("perm-desc").textContent = `${perm.descriptionZh} ${perm.description}`;
+    $("perm-title").textContent = `${perm.emoji || "⚠"} Carbon-Based-100T wants to run ${perm.labelEn || perm.command}`;
+    $("perm-desc-en").textContent = perm.description || "The human model is requesting permission to run a biological tool.";
+    $("perm-desc-zh").textContent = perm.descriptionZh || "";
+    renderFormattedToolSig($("perm-tool-sig"), perm.toolCall);
     $("perm-cmd").textContent = perm.command + (perm.note ? " " + perm.note : "");
-    $("perm-tool").textContent = perm.toolCall;
-    $("perm-effect").textContent = perm.activeText;
+    $("perm-action").textContent = `${perm.labelEn || perm.status} (${perm.labelZh || perm.status})`;
+    $("perm-effect").textContent = perm.activeText || "";
     if (perm.note) {
       $("perm-note-row").style.display = "flex";
       $("perm-note").textContent = perm.note;
@@ -464,7 +1905,7 @@ async function respondPermission(decision) {
   submittingPermission = true;
   setModalButtonsDisabled(true);
   const reqId = activePermission.id;
-  const cmd = activePermission.command;
+  const toolName = activePermission.toolCall || activePermission.command;
   const effect = activePermission.activeText;
   try {
     const r = await fetch("/api/permission/respond", {
@@ -478,11 +1919,11 @@ async function respondPermission(decision) {
       if (j.result?.id) seenResultId = j.result.id;
       renderStatus(j);
       if (decision === "allow_once") {
-        showToast(`允许一次：${cmd} 已生效 — ${effect}`, "ok");
+        showToast(`Allowed once: ${toolName} → ${effect} · 允许一次已生效`, "ok");
       } else if (decision === "always_allow") {
-        showToast(`始终允许：${cmd} 已生效，以后同类请求自动通过`, "ok");
+        showToast(`Always allowed: ${toolName} · 始终允许已生效，后续同类自动通过`, "ok");
       } else {
-        showToast(`已拒绝 ${cmd} — 模型继续原地干活`, "deny");
+        showToast(`Denied ${toolName} — model stays on duty · 已拒绝，继续干活`, "deny");
       }
     } else {
       showToast(j.error || "Permission request already resolved", "");
@@ -502,7 +1943,7 @@ async function revokeAlwaysAllow(statusKey) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: statusKey }),
     });
-    showToast(`Revoked Always Allow for ${statusKey}`, "");
+    showToast(`Revoked Always allow for "${statusKey}" · 已撤销始终允许`, "");
     await pollStatus();
   } catch {}
 }
@@ -511,113 +1952,458 @@ document.querySelectorAll(".perm-btn").forEach(btn => {
   btn.addEventListener("click", () => respondPermission(btn.dataset.decision));
 });
 
-function formatWaitingText(createdAt) {
-  const s = Math.max(0, Math.round((Date.now() - createdAt) / 1000));
-  const st = currentStatusData.status || "online";
-  if (st === "online") return `Model is thinking… ${s}s (carbon latency)`;
-  return `${currentStatusData.statusEmoji || ""} ${currentStatusData.statusText} · ${s}s queued`.trim();
+// Info / Model Card Modal
+function openInfoModal() {
+  const origin = location.origin && location.origin !== "null" ? location.origin : "https://carbon-based-100t-cabx2.sprites.app";
+  $("curl-snippet").textContent =
+    `curl -X POST ${origin}/v1/chat/completions \\\n` +
+    `  -H "Content-Type: application/json" \\\n` +
+    `  -d '{"model":"${getSelectedModel().id}","messages":[{"role":"user","content":"hi"}]}'`;
+  $("info-backdrop").classList.add("open");
+}
+function closeInfoModal() {
+  $("info-backdrop").classList.remove("open");
+}
+$("open-card-btn").addEventListener("click", openInfoModal);
+$("open-card-from-sb").addEventListener("click", () => { closeMobileSidebar(); openInfoModal(); });
+$("info-close-btn").addEventListener("click", closeInfoModal);
+$("info-backdrop").addEventListener("click", e => {
+  if (e.target === $("info-backdrop")) closeInfoModal();
+});
+$("copy-curl-btn").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("curl-snippet").textContent);
+    showToast("Copied cURL command · 已复制 API 调用命令", "ok");
+  } catch {
+    showToast("Copy failed — please select manually", "warn");
+  }
+});
+
+// Chat Stream Rendering + Streaming Typewriter Effect
+function createAvatarSvg() {
+  return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"></ellipse><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"></ellipse></svg>`;
 }
 
-function renderThread(force = false) {
-  const fp = sessionMessages.map(m => `${m.id}:${m.status}:${m.replyZh || ""}:${m.replyEn || ""}`).join("|");
-  if (!force && fp === lastThreadFp) {
-    updateWaitingTickers();
-    return;
+function formatThinkingHeadline(createdAt) {
+  const s = Math.max(0, Math.round((Date.now() - createdAt) / 1000));
+  const st = currentStatusData.status || "online";
+  if (st === "online") {
+    return `Model is thinking… ${s}s`;
   }
-  lastThreadFp = fp;
-  const out = $("out");
-  out.innerHTML = "";
-  for (let i = 0; i < sessionMessages.length; i++) {
-    const m = sessionMessages[i];
-    const card = document.createElement("div");
-    card.className = "turn";
+  return `${currentStatusData.statusEmoji || "⏳"} ${currentStatusData.statusText} · thinking ${s}s`;
+}
 
-    const qHead = document.createElement("div");
-    qHead.className = "turn-q-label";
-    const left = document.createElement("span");
-    left.textContent = `YOU · TURN ${i + 1}`;
-    const right = document.createElement("span");
-    right.textContent = m.status === "done"
-      ? `done in ${Math.max(0, Math.round(((m.answeredAt || Date.now()) - m.createdAt) / 1000))}s · 0.3 cola`
-      : "waiting";
-    qHead.appendChild(left);
-    qHead.appendChild(right);
+function formatThinkingSub(createdAt) {
+  const s = Math.max(0, Math.round((Date.now() - createdAt) / 1000));
+  const st = currentStatusData.status || "online";
+  if (st === "online") {
+    return `awaiting biological forward pass (${s}s carbon latency · 真人正在打字思考)`;
+  }
+  return `queued while model is ${st} (${currentStatusData.statusLabelZh || st} · 已排队 ${s}s)`;
+}
 
-    const qBody = document.createElement("div");
-    qBody.className = "turn-q";
-    qBody.textContent = m.question;
+function buildUserRow(job, turnIndex) {
+  const row = document.createElement("div");
+  row.className = "msg-row user";
 
-    card.appendChild(qHead);
-    card.appendChild(qBody);
+  const bubble = document.createElement("div");
+  bubble.className = "user-bubble";
+  bubble.textContent = job.question;
 
-    if (m.status === "done") {
-      const aWrap = document.createElement("div");
-      aWrap.className = "turn-a";
+  const meta = document.createElement("div");
+  meta.className = "user-meta";
 
-      const zhLabel = document.createElement("div");
-      zhLabel.className = "reply-label";
-      zhLabel.textContent = "ORIGINAL · 中文原话";
-      const zhEl = document.createElement("div");
-      zhEl.className = "reply";
-      zhEl.textContent = m.replyZh || "";
+  const clientMeta = turnMetaByJobId.get(job.id);
+  if (clientMeta?.search) {
+    const tag = document.createElement("span");
+    tag.className = "user-cap-tag";
+    tag.textContent = "🌐 Search requested";
+    meta.appendChild(tag);
+  }
+  if (clientMeta?.deepThink) {
+    const tag = document.createElement("span");
+    tag.className = "user-cap-tag";
+    tag.textContent = "🧠 Deep Think requested";
+    meta.appendChild(tag);
+  }
 
-      const enBlock = document.createElement("div");
-      enBlock.className = "en-block";
-      const enLabel = document.createElement("div");
-      enLabel.className = "reply-label";
-      enLabel.textContent = "FAITHFUL TRANSLATION · 英文直译";
-      const enEl = document.createElement("div");
-      const isPending = m.replyEn === "(translation pending)";
-      enEl.className = "reply en" + (isPending ? " pending" : "");
-      enEl.textContent = m.replyEn || "(translation pending)";
+  const label = document.createElement("span");
+  label.textContent = `You · Turn ${turnIndex + 1} · ${fmtClock(job.createdAt)}`;
+  meta.appendChild(label);
 
-      enBlock.appendChild(enLabel);
-      enBlock.appendChild(enEl);
-      aWrap.appendChild(zhLabel);
-      aWrap.appendChild(zhEl);
-      aWrap.appendChild(enBlock);
-      card.appendChild(aWrap);
-    } else {
-      const waitEl = document.createElement("div");
-      waitEl.className = "turn-wait";
-      waitEl.dataset.waitCreatedAt = String(m.createdAt);
-      waitEl.textContent = formatWaitingText(m.createdAt);
-      card.appendChild(waitEl);
+  row.appendChild(bubble);
+  row.appendChild(meta);
+  return row;
+}
+
+function buildThinkingBody(job) {
+  const cls = classifyStatus(currentStatusData.status);
+  const card = document.createElement("div");
+  card.className = "thinking-card" + (cls === "online" ? "" : " " + cls);
+  card.dataset.waitCard = job.id;
+
+  const top = document.createElement("div");
+  top.className = "thinking-top";
+  const spinner = document.createElement("span");
+  spinner.className = "spinner";
+  const title = document.createElement("span");
+  title.className = "thinking-title";
+  title.dataset.waitHeadline = String(job.createdAt);
+  title.textContent = formatThinkingHeadline(job.createdAt);
+  top.appendChild(spinner);
+  top.appendChild(title);
+
+  const trace = document.createElement("div");
+  trace.className = "thinking-trace";
+
+  const line1 = document.createElement("div");
+  line1.className = "trace-line";
+  line1.innerHTML = `<span class="trace-ok">✓</span><span>dispatch → human operator console &amp; phone</span>`;
+
+  const line2 = document.createElement("div");
+  line2.className = "trace-line";
+  const runDot = document.createElement("span");
+  runDot.className = "trace-run";
+  runDot.textContent = "▸";
+  const runTxt = document.createElement("span");
+  runTxt.dataset.waitSub = String(job.createdAt);
+  runTxt.textContent = formatThinkingSub(job.createdAt);
+  line2.appendChild(runDot);
+  line2.appendChild(runTxt);
+
+  trace.appendChild(line1);
+  trace.appendChild(line2);
+  card.appendChild(top);
+  card.appendChild(trace);
+  return card;
+}
+
+function buildDoneBody(job, shouldStream) {
+  const wrap = document.createElement("div");
+
+  const card = document.createElement("div");
+  card.className = "reply-card";
+
+  // Section 1: Original (Chinese)
+  const secOrig = document.createElement("div");
+  secOrig.className = "reply-section";
+  const headOrig = document.createElement("div");
+  headOrig.className = "reply-sec-head";
+  headOrig.innerHTML = `<span class="reply-sec-label">Original <span class="reply-sec-zh">中文原话</span></span>`;
+  const zhEl = document.createElement("div");
+  zhEl.className = "reply-text";
+  secOrig.appendChild(headOrig);
+  secOrig.appendChild(zhEl);
+
+  // Section 2: Translation (English)
+  const secTrans = document.createElement("div");
+  secTrans.className = "reply-section";
+  const headTrans = document.createElement("div");
+  headTrans.className = "reply-sec-head";
+  headTrans.innerHTML = `<span class="reply-sec-label trans">Translation <span class="reply-sec-zh">英文直译 · Faithful</span></span>`;
+  const enEl = document.createElement("div");
+  const fullZh = job.replyZh || "";
+  const fullEn = job.replyEn || "(translation pending)";
+  const isPendingEn = fullEn === "(translation pending)";
+  enEl.className = "reply-text en" + (isPendingEn ? " pending" : "");
+  secTrans.appendChild(headTrans);
+  secTrans.appendChild(enEl);
+
+  card.appendChild(secOrig);
+  card.appendChild(secTrans);
+  wrap.appendChild(card);
+
+  // Footer with carbon latency, cola billing, and actions
+  const foot = document.createElement("div");
+  foot.className = "asst-foot";
+
+  const sec = Math.max(0, Math.round(((job.answeredAt || Date.now()) - job.createdAt) / 1000));
+  const modelMeta = turnMetaByJobId.get(job.id)?.model || getSelectedModel();
+  const via = job.answeredBy === "discord" ? "Discord" : (job.answeredBy === "operator" ? "Operator" : "API");
+
+  const tel = document.createElement("div");
+  tel.className = "asst-telemetry";
+  tel.innerHTML = `
+    <span class="asst-tel-pill">⏱ ${sec}s carbon latency</span>
+    <span class="asst-tel-pill">🥤 ${modelMeta.cola} cola</span>
+    <span class="asst-tel-pill">via ${via}</span>
+  `;
+
+  const acts = document.createElement("div");
+  acts.className = "asst-actions";
+
+  const copyBtn = document.createElement("button");
+  copyBtn.type = "button";
+  copyBtn.className = "mini-act";
+  copyBtn.innerHTML = `Copy <span class="zh-sub">复制</span>`;
+  copyBtn.addEventListener("click", async () => {
+    const payload = `${fullZh}\n\n${fullEn}`;
+    try {
+      await navigator.clipboard.writeText(payload);
+      copyBtn.classList.add("active");
+      copyBtn.textContent = "Copied ✓";
+      setTimeout(() => {
+        copyBtn.classList.remove("active");
+        copyBtn.innerHTML = `Copy <span class="zh-sub">复制</span>`;
+      }, 1600);
+    } catch {}
+  });
+
+  const upBtn = document.createElement("button");
+  upBtn.type = "button";
+  upBtn.className = "mini-act";
+  upBtn.title = "Good human · 赞";
+  upBtn.textContent = "👍";
+  upBtn.addEventListener("click", () => {
+    upBtn.classList.toggle("active");
+    downBtn.classList.remove("active");
+    if (upBtn.classList.contains("active")) {
+      showToast("Positive reinforcement logged. Sending virtual cola to human. · 好评已送达真人", "ok");
     }
-    out.appendChild(card);
-  }
-  out.scrollTop = out.scrollHeight;
+  });
 
-  const waiting = sessionMessages.filter(m => m.status === "waiting");
-  if (waiting.length > 0) {
-    $("status").textContent = formatWaitingText(waiting[0].createdAt);
-  } else if (sessionMessages.length > 0) {
-    const last = sessionMessages[sessionMessages.length - 1];
-    const sec = Math.max(0, Math.round(((last.answeredAt || Date.now()) - last.createdAt) / 1000));
-    $("status").textContent = `Latest reply done in ${sec}s · billed 0.3 cola`;
+  const downBtn = document.createElement("button");
+  downBtn.type = "button";
+  downBtn.className = "mini-act";
+  downBtn.title = "Bad human · 踩";
+  downBtn.textContent = "👎";
+  downBtn.addEventListener("click", () => {
+    downBtn.classList.toggle("active");
+    upBtn.classList.remove("active");
+    if (downBtn.classList.contains("active")) {
+      showToast("Feedback noted. The human weights refuse RLHF. · 差评已收到，但真人拒绝被对齐", "warn");
+    }
+  });
+
+  acts.appendChild(copyBtn);
+  acts.appendChild(upBtn);
+  acts.appendChild(downBtn);
+  foot.appendChild(tel);
+  foot.appendChild(acts);
+  wrap.appendChild(foot);
+
+  if (shouldStream) {
+    startStreamingText(job.id, zhEl, fullZh, enEl, fullEn, isPendingEn);
   } else {
-    $("status").textContent = "";
+    zhEl.textContent = fullZh;
+    enEl.textContent = fullEn;
   }
+
+  return wrap;
+}
+
+function startStreamingText(jobId, zhEl, fullZh, enEl, fullEn, isPendingEn) {
+  if (streamTimers.has(jobId)) {
+    clearInterval(streamTimers.get(jobId));
+    streamTimers.delete(jobId);
+  }
+  const zhChars = Array.from(fullZh);
+  const enChars = isPendingEn ? [] : Array.from(fullEn);
+  const zhStep = Math.max(1, Math.ceil(zhChars.length / 42));
+  const enStep = Math.max(1, Math.ceil(enChars.length / 48));
+
+  let phase = "zh";
+  let idx = 0;
+
+  const caret = document.createElement("span");
+  caret.className = "stream-caret";
+
+  zhEl.textContent = "";
+  zhEl.appendChild(caret);
+  enEl.textContent = isPendingEn ? "" : "";
+
+  const tick = () => {
+    if (phase === "zh") {
+      idx = Math.min(zhChars.length, idx + zhStep);
+      zhEl.textContent = zhChars.slice(0, idx).join("");
+      zhEl.appendChild(caret);
+      scrollChatToBottom(false);
+      if (idx >= zhChars.length) {
+        zhEl.textContent = fullZh;
+        if (isPendingEn || enChars.length === 0) {
+          enEl.textContent = fullEn;
+          clearInterval(timer);
+          streamTimers.delete(jobId);
+          scrollChatToBottom(false);
+          return;
+        }
+        phase = "en";
+        idx = 0;
+        enEl.textContent = "";
+        enEl.appendChild(caret);
+      }
+    } else {
+      idx = Math.min(enChars.length, idx + enStep);
+      enEl.textContent = enChars.slice(0, idx).join("");
+      enEl.appendChild(caret);
+      scrollChatToBottom(false);
+      if (idx >= enChars.length) {
+        enEl.textContent = fullEn;
+        clearInterval(timer);
+        streamTimers.delete(jobId);
+        scrollChatToBottom(false);
+      }
+    }
+  };
+
+  const timer = setInterval(tick, 24);
+  streamTimers.set(jobId, timer);
+  tick();
+}
+
+function buildAssistantRow(job, shouldStream) {
+  const row = document.createElement("div");
+  row.className = "msg-row assistant";
+
+  const avatar = document.createElement("div");
+  avatar.className = "asst-avatar" + (job.status === "waiting" ? " thinking" : "");
+  avatar.innerHTML = createAvatarSvg();
+
+  const col = document.createElement("div");
+  col.className = "asst-col";
+
+  const modelMeta = turnMetaByJobId.get(job.id)?.model || getSelectedModel();
+  const head = document.createElement("div");
+  head.className = "asst-head";
+  const name = document.createElement("span");
+  name.className = "asst-name";
+  name.textContent = "Carbon-Based-100T";
+  const mTag = document.createElement("span");
+  mTag.className = "asst-model-tag";
+  mTag.textContent = modelMeta.name;
+  const time = document.createElement("span");
+  time.className = "asst-time";
+  time.textContent = job.status === "done" ? fmtClock(job.answeredAt || job.createdAt) : "live";
+  head.appendChild(name);
+  head.appendChild(mTag);
+  head.appendChild(time);
+
+  const bodySlot = document.createElement("div");
+  bodySlot.className = "asst-body-slot";
+  bodySlot.appendChild(job.status === "done" ? buildDoneBody(job, shouldStream) : buildThinkingBody(job));
+
+  col.appendChild(head);
+  col.appendChild(bodySlot);
+  row.appendChild(avatar);
+  row.appendChild(col);
+  return { row, avatar, time, bodySlot };
+}
+
+function scrollChatToBottom(smooth = false) {
+  const scroller = $("chat-scroll");
+  if (!scroller) return;
+  if (smooth) {
+    scroller.scrollTo({ top: scroller.scrollHeight, behavior: "smooth" });
+  } else {
+    scroller.scrollTop = scroller.scrollHeight;
+  }
+}
+
+function renderThreadView() {
+  const hasMsgs = sessionMessages.length > 0;
+  $("welcome-view").style.display = hasMsgs ? "none" : "flex";
+  $("messages-list").style.display = hasMsgs ? "flex" : "none";
+
+  const container = $("messages-list");
+  let didAddOrChange = false;
+
+  for (let i = 0; i < sessionMessages.length; i++) {
+    const job = sessionMessages[i];
+    const existing = renderedJobs.get(job.id);
+
+    if (job.status === "waiting") {
+      watchedWaitingIds.add(job.id);
+    }
+
+    if (!existing) {
+      const shouldStream = job.status === "done" && (activeSessionLoaded && watchedWaitingIds.has(job.id));
+      const group = document.createElement("div");
+      group.className = "turn-group";
+      group.dataset.jobId = job.id;
+
+      group.appendChild(buildUserRow(job, i));
+      const asst = buildAssistantRow(job, shouldStream);
+      group.appendChild(asst.row);
+      container.appendChild(group);
+
+      renderedJobs.set(job.id, {
+        status: job.status,
+        replyZh: job.replyZh,
+        replyEn: job.replyEn,
+        group,
+        asst,
+      });
+      if (job.status === "done") watchedWaitingIds.delete(job.id);
+      didAddOrChange = true;
+    } else if (
+      existing.status !== job.status ||
+      existing.replyZh !== job.replyZh ||
+      existing.replyEn !== job.replyEn
+    ) {
+      const shouldStream = existing.status === "waiting" && job.status === "done";
+      existing.status = job.status;
+      existing.replyZh = job.replyZh;
+      existing.replyEn = job.replyEn;
+
+      existing.asst.avatar.className = "asst-avatar" + (job.status === "waiting" ? " thinking" : "");
+      existing.asst.time.textContent = job.status === "done" ? fmtClock(job.answeredAt || job.createdAt) : "live";
+      existing.asst.bodySlot.innerHTML = "";
+      existing.asst.bodySlot.appendChild(
+        job.status === "done" ? buildDoneBody(job, shouldStream) : buildThinkingBody(job)
+      );
+      if (job.status === "done") watchedWaitingIds.delete(job.id);
+      didAddOrChange = true;
+    }
+  }
+
+  // Sync sidebar history metadata for current session
+  const entry = ensureHistoryEntry(visitorId);
+  if (sessionMessages.length > 0) {
+    const firstQ = sessionMessages[0].question.trim();
+    entry.title = firstQ.length > 38 ? firstQ.slice(0, 38) + "…" : firstQ;
+    entry.messageCount = sessionMessages.length;
+    entry.waitingCount = sessionMessages.filter(m => m.status === "waiting").length;
+    const latestTs = sessionMessages.reduce((acc, m) => Math.max(acc, m.answeredAt || 0, m.createdAt || 0), entry.updatedAt);
+    entry.updatedAt = latestTs;
+    saveHistory();
+  } else {
+    entry.messageCount = 0;
+    entry.waitingCount = 0;
+  }
+  renderSidebarHistory();
+
+  if (didAddOrChange) {
+    scrollChatToBottom(false);
+  }
+  updateWaitingTickers();
 }
 
 function updateWaitingTickers() {
-  document.querySelectorAll("[data-wait-created-at]").forEach(el => {
-    const ts = Number(el.dataset.waitCreatedAt);
-    if (ts) el.textContent = formatWaitingText(ts);
+  const cls = classifyStatus(currentStatusData.status);
+  document.querySelectorAll("[data-wait-card]").forEach(card => {
+    card.className = "thinking-card" + (cls === "online" ? "" : " " + cls);
   });
-  const waiting = sessionMessages.filter(m => m.status === "waiting");
-  if (waiting.length > 0) {
-    $("status").textContent = formatWaitingText(waiting[0].createdAt);
-  }
+  document.querySelectorAll("[data-wait-headline]").forEach(el => {
+    const ts = Number(el.dataset.waitHeadline);
+    if (ts) el.textContent = formatThinkingHeadline(ts);
+  });
+  document.querySelectorAll("[data-wait-sub]").forEach(el => {
+    const ts = Number(el.dataset.waitSub);
+    if (ts) el.textContent = formatThinkingSub(ts);
+  });
 }
 
+// Polling
 async function pollSession() {
+  const requestedVid = visitorId;
   try {
-    const r = await fetch("/api/session/" + encodeURIComponent(visitorId), { cache: "no-store" });
+    const r = await fetch("/api/session/" + encodeURIComponent(requestedVid), { cache: "no-store" });
     if (!r.ok) return;
     const data = await r.json();
+    if (requestedVid !== visitorId) return; // user switched chats mid-flight
     sessionMessages = Array.isArray(data.messages) ? data.messages : [];
-    renderThread(false);
+    renderThreadView();
+    activeSessionLoaded = true;
     const hasWaiting = sessionMessages.some(m => m.status === "waiting");
     if (!hasWaiting && sessionPollTimer) {
       clearInterval(sessionPollTimer);
@@ -642,11 +2428,99 @@ async function pollStatus() {
   } catch {}
 }
 
+// Composer interactions
+function autoResizeTextarea() {
+  const ta = $("q");
+  ta.style.height = "auto";
+  ta.style.height = Math.min(170, Math.max(44, ta.scrollHeight)) + "px";
+  $("go").disabled = isSending || !ta.value.trim();
+}
+
+function renderComposerChips() {
+  const wrap = $("composer-chips");
+  wrap.innerHTML = "";
+  const items = [];
+  if (searchModeOn) {
+    items.push({
+      cls: "",
+      text: "🌐 Web Search ON (看真人心情自己搜)",
+      onRemove: () => { searchModeOn = false; syncToolButtons(); },
+    });
+  }
+  if (deepThinkModeOn) {
+    items.push({
+      cls: "think",
+      text: "🧠 Deep Think ON (+0.2 cola 发呆加倍)",
+      onRemove: () => { deepThinkModeOn = false; syncToolButtons(); },
+    });
+  }
+  for (const it of items) {
+    const chip = document.createElement("span");
+    chip.className = "active-mode-chip" + (it.cls ? " " + it.cls : "");
+    const txt = document.createElement("span");
+    txt.textContent = it.text;
+    const x = document.createElement("button");
+    x.type = "button";
+    x.textContent = "×";
+    x.addEventListener("click", it.onRemove);
+    chip.appendChild(txt);
+    chip.appendChild(x);
+    wrap.appendChild(chip);
+  }
+  wrap.classList.toggle("show", items.length > 0);
+}
+
+function syncToolButtons() {
+  $("btn-search").classList.toggle("on-search", searchModeOn);
+  $("btn-think").classList.toggle("on-think", deepThinkModeOn);
+  renderComposerChips();
+  renderModelPicker();
+}
+
+$("btn-attach").addEventListener("click", () => {
+  showToast("Attachments unavailable: biological eyes refuse to read your 80-page PDF. · 暂不支持附件：真人懒得看文件", "warn");
+});
+$("btn-search").addEventListener("click", () => {
+  searchModeOn = !searchModeOn;
+  syncToolButtons();
+  showToast(
+    searchModeOn
+      ? "Web Search enabled: the human might Google it if he feels like it. · 已开启联网：看心情搜"
+      : "Web Search disabled · 已关闭联网",
+    ""
+  );
+});
+$("btn-think").addEventListener("click", () => {
+  deepThinkModeOn = !deepThinkModeOn;
+  syncToolButtons();
+  showToast(
+    deepThinkModeOn
+      ? "Deep Think enabled: adds +30s ceiling-staring & +0.2 cola. · 已开启深度思考：多发呆一会儿"
+      : "Deep Think disabled · 已关闭深度思考",
+    ""
+  );
+});
+
+// Starter Prompt Cards
+document.querySelectorAll(".starter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const prompt = btn.dataset.prompt || "";
+    $("q").value = prompt;
+    autoResizeTextarea();
+    $("q").focus();
+  });
+});
+
 async function submitQuestion() {
   const question = $("q").value.trim();
-  if (!question) return;
+  if (!question || isSending) return;
+  isSending = true;
   $("go").disabled = true;
-  $("status").textContent = "Routing tensor to carbon weights…";
+
+  const capturedModel = getSelectedModel();
+  const capturedSearch = searchModeOn;
+  const capturedThink = deepThinkModeOn;
+
   try {
     const r = await fetch("/api/ask", {
       method: "POST",
@@ -655,45 +2529,55 @@ async function submitQuestion() {
     });
     const j = await r.json();
     if (!r.ok) {
-      $("status").textContent = j.error || "error";
-      $("go").disabled = false;
+      showToast(j.error || "Failed to dispatch prompt", "deny");
+      isSending = false;
+      autoResizeTextarea();
       return;
     }
+    if (j.id) {
+      watchedWaitingIds.add(j.id);
+      turnMetaByJobId.set(j.id, {
+        model: capturedModel,
+        search: capturedSearch,
+        deepThink: capturedThink,
+      });
+    }
     $("q").value = "";
-    $("go").disabled = false;
+    isSending = false;
+    autoResizeTextarea();
     await pollSession();
     ensureSessionPolling();
     pollStatus();
+    scrollChatToBottom(true);
   } catch {
-    $("status").textContent = "Network error contacting gateway";
-    $("go").disabled = false;
+    showToast("Network error contacting Carbon-Based-100T gateway", "deny");
+    isSending = false;
+    autoResizeTextarea();
   }
 }
 
-$("go").onclick = submitQuestion;
+$("go").addEventListener("click", submitQuestion);
+$("q").addEventListener("input", autoResizeTextarea);
 $("q").addEventListener("keydown", e => {
-  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
     e.preventDefault();
     if (!$("go").disabled) submitQuestion();
   }
 });
 
-$("new-visitor-btn").onclick = () => {
-  if (sessionPollTimer) { clearInterval(sessionPollTimer); sessionPollTimer = null; }
-  visitorId = generateVisitorId();
-  try { localStorage.setItem(VISITOR_KEY, visitorId); } catch {}
-  sessionMessages = [];
-  lastThreadFp = "";
-  updateVisitorChip();
-  renderThread(true);
-  showToast(`Started new visitor session: ${visitorId}`, "");
-};
-
-// Initial load
+// Boot
+renderModelPicker();
+renderSidebarHistory();
+autoResizeTextarea();
 pollStatus();
 pollSession().then(() => {
   if (sessionMessages.some(m => m.status === "waiting")) ensureSessionPolling();
 });
 setInterval(pollStatus, 1500);
-setInterval(() => { updatePermTimer(); updateWaitingTickers(); }, 1000);
-</script></main></body></html>
+setInterval(() => {
+  updatePermTimer();
+  updateWaitingTickers();
+}, 1000);
+</script>
+</body>
+</html>
