@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="20%" r="85%">
+      <stop offset="0%" stop-color="#1b2d63"/>
+      <stop offset="55%" stop-color="#0b1228"/>
+      <stop offset="100%" stop-color="#050812"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5b8cff"/>
+      <stop offset="55%" stop-color="#7a4bff"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="txt" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#b4ccff"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="28" y="28" width="456" height="456" rx="92" fill="none" stroke="url(#ring)" stroke-width="10" opacity="0.72"/>
+  <circle cx="256" cy="242" r="142" fill="none" stroke="#3b6cff" stroke-width="3" opacity="0.28"/>
+  <polygon points="256,88 390,165 390,319 256,396 122,319 122,165" fill="rgba(16,27,58,0.68)" stroke="url(#ring)" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="256" cy="88" r="10" fill="#60a5fa"/>
+  <circle cx="390" cy="165" r="10" fill="#7a4bff"/>
+  <circle cx="390" cy="319" r="10" fill="#34d399"/>
+  <circle cx="256" cy="396" r="10" fill="#60a5fa"/>
+  <circle cx="122" cy="319" r="10" fill="#7a4bff"/>
+  <circle cx="122" cy="165" r="10" fill="#34d399"/>
+  <text x="256" y="256" text-anchor="middle" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="96" font-weight="800" letter-spacing="-3" fill="url(#txt)">100T</text>
+  <rect x="172" y="286" width="168" height="40" rx="20" fill="#101b3a" stroke="#4d73d9" stroke-width="3"/>
+  <circle cx="198" cy="306" r="7" fill="#34d399"/>
+  <text x="268" y="313" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="22" font-weight="700" letter-spacing="2" fill="#cfe0ff">OPERATOR</text>
+</svg>

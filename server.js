@@ -589,6 +589,54 @@ async function sendHtml(res, relativePath) {
   res.end(html);
 }
 
+const OPERATOR_APP_DIR = path.join(APP_DIR, "public", "operator-app");
+const OPERATOR_APP_MIME = new Map([
+  [".html", "text/html; charset=utf-8"],
+  [".js", "application/javascript; charset=utf-8"],
+  [".webmanifest", "application/manifest+json; charset=utf-8"],
+  [".json", "application/json; charset=utf-8"],
+  [".css", "text/css; charset=utf-8"],
+  [".png", "image/png"],
+  [".svg", "image/svg+xml"],
+  [".ico", "image/x-icon"],
+]);
+
+async function serveOperatorAppAsset(res, pathname, method) {
+  let rel = pathname.slice("/operator-app/".length);
+  if (!rel || rel.endsWith("/")) rel += "index.html";
+  try {
+    rel = decodeURIComponent(rel);
+  } catch {
+    return json(res, 400, { error: "bad path" });
+  }
+  if (rel.includes("\0") || rel.includes("\\")) return json(res, 404, { error: "not found" });
+  const absPath = path.resolve(OPERATOR_APP_DIR, rel);
+  if (absPath !== OPERATOR_APP_DIR && !absPath.startsWith(OPERATOR_APP_DIR + path.sep)) {
+    return json(res, 404, { error: "not found" });
+  }
+  const ext = path.extname(absPath).toLowerCase();
+  const contentType = OPERATOR_APP_MIME.get(ext);
+  if (!contentType) return json(res, 404, { error: "not found" });
+  let info;
+  try {
+    info = await stat(absPath);
+  } catch {
+    return json(res, 404, { error: "not found" });
+  }
+  if (!info.isFile()) return json(res, 404, { error: "not found" });
+  const cacheControl = [".html", ".js", ".webmanifest", ".json", ".css"].includes(ext)
+    ? "no-cache"
+    : "public, max-age=86400";
+  res.writeHead(200, {
+    "Content-Type": contentType,
+    "Content-Length": info.size,
+    "Cache-Control": cacheControl,
+    "X-Content-Type-Options": "nosniff",
+  });
+  if (method === "HEAD") return res.end();
+  createReadStream(absPath).pipe(res);
+}
+
 async function body(req, maxBytes = MAX_BODY_BYTES) {
   let bytes = 0;
   const chunks = [];
@@ -620,6 +668,13 @@ const server = createServer(async (req, res) => {
     }
     if ((pathname === "/operator" || pathname === "/operator/") && req.method === "GET") {
       return await sendHtml(res, "./public/operator.html");
+    }
+    if (pathname === "/operator-app" && (req.method === "GET" || req.method === "HEAD")) {
+      res.writeHead(302, { Location: `/operator-app/${url.search}` });
+      return res.end();
+    }
+    if (pathname.startsWith("/operator-app/") && (req.method === "GET" || req.method === "HEAD")) {
+      return await serveOperatorAppAsset(res, pathname, req.method);
     }
 
     const uploadMatch = pathname.match(/^\/uploads\/([0-9a-f-]+)$/i);

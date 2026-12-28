@@ -1,0 +1,4336 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060913">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="100T 回复台">
+<title>Carbon-Based-100T™ 回复台</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#060913;
+  --bg-glow:#162347;
+  --panel:#0c1326;
+  --panel-2:#111b36;
+  --card:#0a1021;
+  --border:#223056;
+  --border-hi:#4764b3;
+  --text:#e9eefc;
+  --muted:#9fb0d8;
+  --dim:#6779a6;
+  --accent:#3b6cff;
+  --accent2:#7a4bff;
+  --ok:#34d399;
+  --warn:#fbbf24;
+  --sleep:#a78bfa;
+  --danger:#f87171;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --sat:env(safe-area-inset-top,0px);
+  --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px);
+  --sar:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  height:100%;
+  height:100dvh;
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  background:var(--bg);
+  color:var(--text);
+  font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+button,input,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+
+/* ================= Auth Gate ================= */
+.auth-gate{
+  position:fixed;inset:0;z-index:2000;
+  background:radial-gradient(900px 520px at 50% -10%,#1c2d5e,#050812 70%);
+  display:flex;align-items:center;justify-content:center;
+  padding:calc(18px + var(--sat)) 18px calc(18px + var(--sab));
+  overflow-y:auto;
+}
+.auth-card{
+  width:100%;max-width:420px;
+  background:rgba(12,19,38,.96);
+  border:1px solid #31447a;
+  border-radius:22px;
+  padding:24px 20px;
+  box-shadow:0 24px 64px rgba(0,0,0,.65);
+}
+.auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.auth-brand img{width:48px;height:48px;border-radius:12px;border:1px solid #354b84}
+.auth-badge{
+  display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;
+  color:#9fb4ff;border:1px solid #354980;border-radius:999px;padding:3px 9px;margin-bottom:4px;
+}
+.auth-card h1{
+  margin:0;font-size:21px;
+  background:linear-gradient(90deg,#fff,#93b9ff);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.auth-desc{margin:0 0 16px;font-size:13.5px;color:var(--muted);line-height:1.55}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:12px;color:#b8c7ed;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.input-wrap{position:relative;display:flex;align-items:center}
+.text-input{
+  width:100%;min-height:46px;
+  background:#060a17;border:1px solid var(--border);border-radius:12px;
+  color:#fff;padding:11px 13px;font-size:15px;outline:none;
+}
+.text-input.mono{font-family:var(--mono);font-size:14px}
+.text-input:focus{border-color:#5b82ff;box-shadow:0 0 0 3px rgba(59,108,255,.16)}
+.input-suffix{
+  position:absolute;right:6px;
+  background:transparent;border:0;color:var(--muted);
+  min-width:36px;min-height:36px;border-radius:8px;cursor:pointer;font-size:15px;
+}
+.auth-adv{
+  margin:6px 0 12px;border:1px solid rgba(34,48,86,.8);border-radius:12px;
+  background:rgba(7,12,26,.65);overflow:hidden;
+}
+.auth-adv summary{
+  list-style:none;cursor:pointer;padding:10px 12px;font-size:12.5px;color:#b4c6f0;
+  display:flex;align-items:center;justify-content:space-between;user-select:none;
+}
+.auth-adv summary::-webkit-details-marker{display:none}
+.auth-adv-body{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:42px;padding:9px 14px;border-radius:12px;
+  border:1px solid var(--border);background:#101933;color:#e6eeff;
+  font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,opacity .15s;
+}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.48;cursor:not-allowed;transform:none}
+.btn.primary{
+  border:0;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;
+}
+.btn.ok{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.16);color:#a7f3d0}
+.btn.danger{border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.15);color:#fecaca}
+.btn.warn{border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.15);color:#fde68a}
+.btn.sm{min-height:34px;padding:5px 10px;border-radius:9px;font-size:12px}
+.btn.full{width:100%;min-height:46px;font-size:15px}
+.auth-status{margin-top:8px;font-size:12.5px;min-height:18px;line-height:1.45}
+.auth-status.err{color:var(--danger)}
+.auth-status.ok{color:var(--ok)}
+.auth-status.muted{color:var(--muted)}
+
+/* ================= App Shell ================= */
+.app-shell{
+  height:100%;
+  display:flex;flex-direction:column;
+  background:radial-gradient(900px 420px at 50% -18%,var(--bg-glow),var(--bg) 62%);
+}
+
+/* Header */
+.app-header{
+  flex:0 0 auto;
+  padding:calc(8px + var(--sat)) calc(12px + var(--sar)) 8px calc(12px + var(--sal));
+  background:rgba(8,13,28,.94);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.hdr-left{display:flex;align-items:center;gap:8px;min-width:0}
+.hdr-logo{width:28px;height:28px;border-radius:8px;flex:0 0 auto;border:1px solid #304478}
+.hdr-title-col{display:flex;flex-direction:column;min-width:0}
+.hdr-title{font-size:14.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-status-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  background:none;border:0;padding:0;margin:0;cursor:pointer;
+  font-size:11.5px;color:var(--muted);text-align:left;
+}
+.s-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.s-dot.away{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.s-dot.sleep{background:var(--sleep);box-shadow:0 0 8px var(--sleep)}
+.s-dot.paused{background:var(--danger);box-shadow:0 0 8px var(--danger)}
+.s-dot.offline{background:#94a3b8;box-shadow:none}
+.hdr-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.queue-pill{
+  display:inline-flex;align-items:center;gap:4px;
+  height:34px;padding:0 9px;border-radius:999px;
+  background:#0c142a;border:1px solid var(--border);
+  font-family:var(--mono);font-size:12px;color:var(--muted);
+}
+.queue-pill strong{color:#fff}
+.queue-pill.has-waiting{border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.12);color:#fde68a}
+.queue-pill.has-waiting strong{color:#fcd34d}
+.hdr-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  height:34px;padding:0 10px;border-radius:10px;
+  border:1px solid var(--border);background:#0f1833;color:#dde6ff;
+  font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+}
+.hdr-btn.paused{border-color:rgba(52,211,153,.55);background:rgba(52,211,153,.18);color:#a7f3d0}
+.hdr-btn.pause-ready{border-color:rgba(248,113,113,.38);background:rgba(248,113,113,.1);color:#fecaca}
+.hdr-btn.icon-only{width:34px;padding:0;font-size:15px}
+.hdr-btn.sound-muted{border-color:rgba(148,163,184,.35);background:rgba(148,163,184,.12);color:#94a3b8}
+.hdr-btn.spinning{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Global Banners */
+.banners{flex:0 0 auto;display:flex;flex-direction:column}
+.banner{
+  display:none;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;font-size:12.5px;line-height:1.4;
+  border-bottom:1px solid var(--border);
+}
+.banner.show{display:flex}
+.banner.offline{background:#2a171c;border-color:rgba(248,113,113,.45);color:#fecaca}
+.banner.paused{background:rgba(248,113,113,.14);border-color:rgba(248,113,113,.45);color:#fecaca}
+.banner.notif-prompt{background:rgba(59,108,255,.16);border-color:rgba(99,140,255,.48);color:#dbe7ff}
+.banner.perm-pending{background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.45);color:#fde68a}
+.banner.perm-ok{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.4);color:#a7f3d0}
+.banner.perm-deny{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.5);color:#fecaca}
+.banner-text{flex:1;min-width:0}
+.banner-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.mini-btn{
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;
+  border-radius:8px;padding:4px 9px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+}
+
+/* ================= Main Content Area ================= */
+.app-body{
+  flex:1 1 auto;min-height:0;
+  display:flex;position:relative;overflow:hidden;
+}
+
+/* Queue Pane */
+.pane{
+  flex:1 1 auto;min-height:0;min-width:0;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.pane-queue{background:rgba(8,13,27,.72)}
+.queue-controls{
+  flex:0 0 auto;padding:10px 12px 8px;
+  border-bottom:1px solid rgba(34,48,86,.7);
+  display:flex;flex-direction:column;gap:8px;
+}
+.seg-tabs{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;
+  background:#070c1b;padding:4px;border-radius:12px;border:1px solid var(--border);
+}
+.seg-btn{
+  border:0;background:transparent;color:var(--muted);
+  border-radius:9px;padding:7px 6px;font-size:12.5px;font-weight:600;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+}
+.seg-btn.active{background:rgba(59,108,255,.28);color:#fff;box-shadow:inset 0 0 0 1px rgba(104,139,255,.55)}
+.seg-count{
+  font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:999px;
+  background:rgba(255,255,255,.08);color:#cfd9f7;
+}
+.seg-btn.active .seg-count{background:rgba(255,255,255,.18);color:#fff}
+.search-row{display:flex;gap:6px;align-items:center}
+.search-input{
+  flex:1;min-width:0;height:36px;
+  background:#060a17;border:1px solid var(--border);border-radius:10px;
+  color:#fff;padding:0 11px;font-size:13px;outline:none;
+}
+.search-input:focus{border-color:#5b82ff}
+
+.session-list{
+  flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:10px 12px 16px;display:flex;flex-direction:column;gap:9px;
+}
+.session-card{
+  width:100%;text-align:left;cursor:pointer;
+  background:linear-gradient(180deg,#0d152d,#091023);
+  border:1px solid var(--border);border-radius:15px;
+  padding:12px 13px;display:flex;flex-direction:column;gap:6px;
+  transition:border-color .14s,background .14s,transform .1s;
+}
+.session-card:active{transform:scale(.99)}
+.session-card.waiting{border-left:3.5px solid var(--warn)}
+.session-card.selected{border-color:#648aff;background:linear-gradient(180deg,#14224b,#0e1836)}
+.sc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sc-name{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;font-weight:700;color:#f3f6ff;min-width:0}
+.src-tag{
+  font-family:var(--mono);font-size:9.5px;padding:1px 5px;border-radius:5px;
+  border:1px solid #30457a;background:#080f22;color:#9ab5f8;flex:0 0 auto;
+}
+.badge{
+  font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;flex:0 0 auto;
+}
+.badge.waiting{background:rgba(251,191,36,.16);color:#fcd34d;border:1px solid rgba(251,191,36,.4)}
+.badge.done{background:rgba(52,211,153,.14);color:#6ee7b7;border:1px solid rgba(52,211,153,.34)}
+.sc-q{
+  font-size:13.5px;line-height:1.45;color:#d6e1fc;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  word-break:break-word;
+}
+.sc-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-family:var(--mono);font-size:11px;color:var(--dim);
+}
+.sc-timer.waiting{color:#fbbf24;font-weight:600}
+.empty-box{
+  margin:auto;text-align:center;max-width:340px;padding:28px 18px;
+  border:1px dashed var(--border);border-radius:16px;background:rgba(11,18,38,.55);
+}
+.empty-box h3{margin:0 0 6px;font-size:16px;color:#e3ebff}
+.empty-box p{margin:0;font-size:13px;color:var(--muted);line-height:1.55}
+
+/* ================= Chat Pane ================= */
+.pane-chat{
+  background:linear-gradient(180deg,rgba(10,16,34,.96),rgba(6,10,22,.98));
+}
+.chat-head{
+  flex:0 0 auto;
+  padding:9px 12px;
+  background:rgba(10,16,35,.95);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.chat-head-left{display:flex;align-items:center;gap:8px;min-width:0}
+.back-btn{
+  width:36px;height:36px;border-radius:10px;flex:0 0 auto;
+  border:1px solid var(--border);background:#101a38;color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:18px;cursor:pointer;
+}
+.chat-title-col{display:flex;flex-direction:column;min-width:0}
+.chat-title-row{display:flex;align-items:center;gap:6px;min-width:0}
+.chat-title{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-sub{font-family:var(--mono);font-size:10.5px;color:#7f96ce;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-timer{
+  flex:0 0 auto;font-family:var(--mono);font-size:11.5px;
+  padding:4px 8px;border-radius:8px;background:#070c1b;border:1px solid var(--border);color:#cbd7f8;
+}
+.chat-timer.waiting{color:#fcd34d;border-color:rgba(251,191,36,.4)}
+
+.chat-thread{
+  flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:12px 12px 16px;display:flex;flex-direction:column;gap:12px;
+}
+.turn-block{display:flex;flex-direction:column;gap:8px}
+.msg{border-radius:15px;padding:11px 13px;border:1px solid var(--border);max-width:100%}
+.msg.user{background:#0b132b;border-color:#2d4075;margin-right:16px}
+.msg.user.waiting-turn{border-color:rgba(251,191,36,.45);cursor:pointer}
+.msg.user.target-turn{border-color:#688bff;box-shadow:0 0 0 1.5px rgba(104,139,255,.38)}
+.msg.model{
+  background:linear-gradient(135deg,rgba(31,52,112,.42),rgba(48,30,104,.32));
+  border-color:#445ea8;margin-left:16px;
+}
+.msg-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+  margin-bottom:5px;font-family:var(--mono);font-size:10.5px;color:#8ba1db;
+}
+.target-pill{
+  font-size:10px;padding:1px 6px;border-radius:999px;
+  background:rgba(59,108,255,.28);border:1px solid #5f84ff;color:#dbe7ff;
+}
+.wait-pill{
+  font-size:10px;padding:1px 6px;border-radius:999px;
+  background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.4);color:#fde68a;
+}
+.msg-body{white-space:pre-wrap;font-size:15px;line-height:1.58;color:#f3f6ff;word-break:break-word}
+.msg-en{
+  margin-top:9px;padding-top:8px;border-top:1px dashed rgba(139,161,219,.3);
+  white-space:pre-wrap;font-size:13px;line-height:1.5;color:#b8c7ed;word-break:break-word;
+}
+.msg-en.pending{color:#8194c4;font-style:italic}
+.pending-pill{
+  display:inline-block;margin-left:6px;font-family:var(--mono);font-size:10px;
+  color:#9fb4ff;background:#091025;border:1px solid #2b3f73;border-radius:5px;padding:1px 5px;
+}
+.msg-attachments{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.msg-attachments .img-thumb-btn{
+  padding:0;border:1px solid #354c8a;border-radius:11px;background:#060a17;
+  overflow:hidden;cursor:pointer;display:block;max-width:100%;
+}
+.msg-attachments img{
+  display:block;max-width:min(260px,72vw);max-height:220px;object-fit:contain;background:#060a17;
+}
+.msg-attachments a.file-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  color:#bfdbfe;text-decoration:none;background:#0b1430;border:1px solid #2f437a;
+  border-radius:10px;padding:8px 11px;font-size:12.5px;max-width:100%;word-break:break-all;
+}
+
+/* Composer */
+.composer{
+  flex:0 0 auto;
+  border-top:1px solid var(--border);
+  background:rgba(8,13,27,.97);
+  padding:8px 10px calc(8px + var(--sab));
+  display:flex;flex-direction:column;gap:8px;
+}
+.composer.drag-over{outline:2px dashed #688bff;outline-offset:-4px}
+.target-banner{
+  font-size:12px;color:#b8ccff;background:rgba(59,108,255,.14);
+  border:1px solid rgba(91,130,255,.35);border-radius:9px;padding:6px 10px;
+}
+.quick-strip{
+  display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;padding-bottom:1px;
+}
+.quick-strip::-webkit-scrollbar{display:none}
+.quick-chip{
+  flex:0 0 auto;background:#111c3b;border:1px solid #2f437a;color:#d6e2ff;
+  border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer;white-space:nowrap;
+}
+.quick-chip:active{background:#1b2e63;border-color:#688bff}
+.quick-chip:disabled{opacity:.45}
+
+.pending-wrap{display:flex;flex-direction:column;gap:6px}
+.pending-meta{font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+.pending-list{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.pending-chip{
+  flex:0 0 auto;display:flex;align-items:center;gap:7px;max-width:240px;
+  background:#0d1633;border:1px solid #354c8a;border-radius:11px;padding:5px 7px;font-size:12px;
+}
+.pending-chip img{width:40px;height:40px;object-fit:cover;border-radius:7px;flex:0 0 auto}
+.pending-info{min-width:0;display:flex;flex-direction:column;gap:2px}
+.pending-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px;color:#e6eeff}
+.pending-size{font-family:var(--mono);font-size:10px;color:var(--dim)}
+.pending-del{
+  background:rgba(248,113,113,.15);border:0;color:#fca5a5;
+  width:24px;height:24px;border-radius:7px;cursor:pointer;font-size:15px;flex:0 0 auto;
+}
+
+.composer-input-row{display:flex;align-items:flex-end;gap:8px}
+.reply-ta{
+  flex:1;min-width:0;min-height:44px;max-height:140px;
+  background:#060a17;border:1px solid var(--border);border-radius:13px;
+  color:#fff;padding:10px 12px;font-size:15px;line-height:1.45;
+  resize:none;outline:none;overflow-y:auto;
+}
+.reply-ta:focus{border-color:#5b82ff}
+.send-btn{
+  flex:0 0 auto;height:44px;padding:0 16px;border-radius:13px;border:0;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;font-size:14.5px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.send-btn:disabled{opacity:.45;cursor:not-allowed}
+
+.composer-tools{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+}
+.tool-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tool-btn{
+  display:inline-flex;align-items:center;gap:4px;
+  height:34px;padding:0 10px;border-radius:10px;
+  background:#101a38;border:1px solid #2c4076;color:#d6e2ff;
+  font-size:12.5px;font-weight:500;cursor:pointer;
+}
+.tool-btn:active{background:#1b2c5c}
+.tool-btn:disabled{opacity:.45}
+.composer-note{font-size:11px;color:var(--dim)}
+
+.done-footer{
+  flex:0 0 auto;
+  padding:12px 14px calc(12px + var(--sab));
+  border-top:1px solid var(--border);
+  background:rgba(9,16,33,.92);
+  font-size:12.5px;color:#7dd3b3;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+
+/* ================= Status & Settings Panes ================= */
+.scroll-pane{
+  flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:12px 12px 24px;display:flex;flex-direction:column;gap:12px;
+}
+.card{
+  background:rgba(12,19,38,.92);border:1px solid var(--border);border-radius:16px;
+  padding:14px;display:flex;flex-direction:column;gap:10px;
+}
+.card-title{
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:#8fa6df;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.status-hero{display:flex;align-items:center;gap:12px}
+.status-hero-emoji{
+  width:52px;height:52px;border-radius:14px;flex:0 0 auto;
+  background:#0a1228;border:1px solid #30457a;
+  display:flex;align-items:center;justify-content:center;font-size:26px;
+}
+.status-hero-info{min-width:0;flex:1}
+.status-hero-zh{font-size:18px;font-weight:700;color:#fff}
+.status-hero-en{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+.status-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.status-tile{
+  display:flex;flex-direction:column;align-items:flex-start;gap:4px;
+  padding:11px 12px;border-radius:13px;border:1px solid var(--border);
+  background:#0a1126;color:#e4ecff;cursor:pointer;text-align:left;position:relative;
+}
+.status-tile:active{transform:scale(.98)}
+.status-tile.active{border-color:var(--ok);background:rgba(52,211,153,.14)}
+.status-tile.active-away{border-color:var(--warn);background:rgba(251,191,36,.15)}
+.status-tile.active-sleep{border-color:var(--sleep);background:rgba(167,139,250,.18)}
+.status-tile.pending{border-color:var(--warn);box-shadow:0 0 0 2px rgba(251,191,36,.28)}
+.status-tile-top{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:15px;font-weight:700}
+.status-tile-cmd{font-family:var(--mono);font-size:11.5px;color:#93b0f5}
+.auto-tag{
+  font-size:10px;font-family:var(--mono);
+  background:rgba(122,75,255,.35);color:#e5dbff;border-radius:5px;padding:1px 5px;
+}
+.cmd-inline{display:flex;gap:8px}
+.always-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.always-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(122,75,255,.18);border:1px solid rgba(122,75,255,.45);
+  color:#e2d7ff;border-radius:999px;padding:4px 10px;font-size:12px;font-family:var(--mono);
+}
+.always-pill button{background:none;border:0;color:inherit;cursor:pointer;padding:0 2px;font-size:15px;line-height:1}
+.log-list{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto}
+.log-row{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  padding:7px 9px;border-radius:9px;background:rgba(16,25,51,.6);font-size:12.5px;
+}
+.log-row.ok{color:#a7f3d0}
+.log-row.deny{color:#fca5a5}
+.log-time{font-family:var(--mono);font-size:10.5px;color:var(--dim);flex:0 0 auto}
+
+/* Setting rows */
+.kv-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 0;border-bottom:1px solid rgba(34,48,86,.55);font-size:13.5px;
+}
+.kv-row:last-child{border-bottom:0;padding-bottom:0}
+.kv-label{display:flex;flex-direction:column;gap:2px}
+.kv-sub{font-size:11.5px;color:var(--muted)}
+.switch{
+  width:46px;height:26px;border-radius:999px;border:1px solid var(--border);
+  background:#091023;position:relative;cursor:pointer;flex:0 0 auto;transition:background .15s;
+}
+.switch::after{
+  content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;
+  border-radius:50%;background:#9fb0d8;transition:transform .15s,background .15s;
+}
+.switch.on{background:rgba(59,108,255,.45);border-color:#688bff}
+.switch.on::after{transform:translateX(20px);background:#fff}
+
+/* ================= Bottom Navigation ================= */
+.bottom-nav{
+  flex:0 0 auto;
+  display:grid;grid-template-columns:repeat(3,1fr);
+  background:rgba(8,13,28,.97);
+  border-top:1px solid var(--border);
+  padding:6px calc(8px + var(--sar)) calc(6px + var(--sab)) calc(8px + var(--sal));
+  gap:4px;
+}
+.nav-btn{
+  border:0;background:transparent;color:var(--muted);
+  border-radius:12px;padding:6px 4px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:11px;font-weight:600;position:relative;
+}
+.nav-btn .nav-ico{font-size:18px;line-height:1.1}
+.nav-btn.active{color:#fff;background:rgba(59,108,255,.18)}
+.nav-badge{
+  position:absolute;top:2px;right:calc(50% - 22px);
+  min-width:18px;height:18px;padding:0 5px;border-radius:999px;
+  background:var(--warn);color:#121622;font-family:var(--mono);font-size:10.5px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.nav-dot{
+  position:absolute;top:5px;right:calc(50% - 16px);
+  width:8px;height:8px;border-radius:50%;background:var(--danger);
+}
+
+/* Queue Global Sign Bar */
+.queue-global-bar{
+  flex:0 0 auto;
+  padding:8px 12px;
+  background:linear-gradient(135deg,rgba(16,28,62,.92),rgba(11,18,40,.95));
+  border-bottom:1px solid rgba(71,100,179,.55);
+  display:flex;flex-direction:column;gap:8px;
+}
+.queue-global-bar.is-paused{
+  background:linear-gradient(135deg,rgba(56,22,34,.92),rgba(24,14,32,.95));
+  border-bottom-color:rgba(248,113,113,.5);
+}
+.qgb-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.qgb-left{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
+.scope-badge{
+  display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;
+  font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em;
+  padding:2px 7px;border-radius:999px;white-space:nowrap;
+}
+.scope-badge.global{
+  background:rgba(59,108,255,.22);border:1px solid rgba(99,140,255,.58);color:#c7d9ff;
+}
+.scope-badge.global.paused{
+  background:rgba(248,113,113,.2);border-color:rgba(248,113,113,.55);color:#fecaca;
+}
+.scope-badge.session{
+  background:rgba(167,139,250,.18);border:1px solid rgba(167,139,250,.55);color:#e4d9ff;
+}
+.qgb-status{
+  font-size:12.5px;font-weight:600;color:#eef3ff;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.qgb-right{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.qgb-expand-btn{
+  background:rgba(255,255,255,.07);border:1px solid rgba(148,175,245,.32);color:#d7e3ff;
+  border-radius:8px;padding:4px 8px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+}
+.qgb-chips{
+  display:flex;gap:6px;flex-wrap:wrap;
+  padding-top:2px;
+}
+.sign-pill-btn{
+  display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;
+  padding:5px 9px;border-radius:999px;
+  border:1px solid var(--border);background:#0a1228;color:#dde7ff;
+  font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;
+  transition:background .14s,border-color .14s,transform .1s;
+}
+.sign-pill-btn:active{transform:scale(.97)}
+.sign-pill-btn.active-ok{border-color:var(--ok);background:rgba(52,211,153,.18);color:#d1fae5}
+.sign-pill-btn.active-away{border-color:var(--warn);background:rgba(251,191,36,.18);color:#fef3c7}
+.sign-pill-btn.active-sleep{border-color:var(--sleep);background:rgba(167,139,250,.22);color:#ede9fe}
+.sign-pill-btn.active-paused{border-color:var(--danger);background:rgba(248,113,113,.2);color:#fee2e2}
+.sign-pill-btn.active-session{border-color:#a78bfa;background:rgba(122,75,255,.28);color:#f3e8ff;box-shadow:0 0 0 1px rgba(167,139,250,.3)}
+.sign-pill-btn.pending{border-color:var(--warn);box-shadow:0 0 0 1.5px rgba(251,191,36,.35)}
+
+.sc-sign-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.sc-sign-pill{
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:999px;
+  background:rgba(122,75,255,.2);border:1px solid rgba(167,139,250,.5);color:#e9ddff;
+}
+.sc-sign-pill.muted{
+  background:rgba(148,163,184,.16);border-color:rgba(148,163,184,.42);color:#cbd5e1;
+}
+
+/* Per-Session Sign Zone inside Chat */
+.session-sign-zone{
+  flex:0 0 auto;
+  background:linear-gradient(180deg,rgba(23,18,48,.92),rgba(13,16,38,.94));
+  border-bottom:1px solid rgba(139,107,255,.42);
+  padding:7px 12px 8px;
+  display:flex;flex-direction:column;gap:6px;
+}
+.ssz-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.ssz-left{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.ssz-current{font-size:12px;font-weight:600;color:#efe9ff}
+.ssz-current.follow{color:#a8b8e0;font-weight:500}
+.ssz-right{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.global-ref-chip{
+  font-size:10.5px;font-family:var(--mono);
+  padding:2px 7px;border-radius:999px;
+  background:rgba(59,108,255,.14);border:1px solid rgba(99,140,255,.35);color:#bdd0ff;
+  cursor:pointer;white-space:nowrap;
+}
+.global-ref-chip.paused{
+  background:rgba(248,113,113,.16);border-color:rgba(248,113,113,.45);color:#fecaca;
+}
+.ssz-chips{
+  display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;padding-bottom:1px;
+}
+.ssz-chips::-webkit-scrollbar{display:none}
+.ssz-drawer{
+  display:flex;flex-direction:column;gap:7px;
+  padding-top:6px;border-top:1px dashed rgba(139,107,255,.32);
+}
+.ssz-note-row{display:flex;gap:6px;align-items:center}
+.ssz-note-input{
+  flex:1;min-width:0;height:34px;
+  background:#070c1c;border:1px solid rgba(139,107,255,.4);border-radius:9px;
+  color:#fff;padding:0 10px;font-size:12.5px;outline:none;
+}
+.ssz-note-input:focus{border-color:#a78bfa}
+.ssz-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ssz-hint{font-size:11px;color:#9daed8;line-height:1.45}
+
+/* Distinct Global vs Session cards in Status Tab */
+.card.global-zone{
+  border-color:rgba(91,130,255,.6);
+  background:linear-gradient(180deg,rgba(15,25,56,.96),rgba(10,17,37,.95));
+  box-shadow:0 8px 28px rgba(15,30,80,.28);
+}
+.card.global-zone.is-paused{
+  border-color:rgba(248,113,113,.62);
+  background:linear-gradient(180deg,rgba(46,18,30,.94),rgba(14,15,32,.96));
+}
+.card.session-zone{
+  border-color:rgba(167,139,250,.48);
+  background:linear-gradient(180deg,rgba(22,18,46,.92),rgba(11,16,35,.95));
+}
+.master-switch-box{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 12px;border-radius:13px;
+  background:rgba(7,12,26,.78);border:1px solid rgba(71,100,179,.48);
+}
+.master-switch-box.is-paused{
+  background:rgba(68,20,30,.55);border-color:rgba(248,113,113,.55);
+}
+.master-switch-title{font-size:14px;font-weight:700;color:#fff}
+.master-switch-sub{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+.sync-pill{
+  display:inline-flex;align-items:center;gap:4px;
+  font-family:var(--mono);font-size:10.5px;padding:2px 8px;border-radius:999px;
+  background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.4);color:#a7f3d0;
+}
+.sync-pill.paused{
+  background:rgba(248,113,113,.16);border-color:rgba(248,113,113,.5);color:#fecaca;
+}
+.sync-pill.pending{
+  background:rgba(251,191,36,.16);border-color:rgba(251,191,36,.48);color:#fde68a;
+}
+.session-override-list{display:flex;flex-direction:column;gap:7px}
+.session-override-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:9px 10px;border-radius:11px;
+  background:rgba(10,15,34,.8);border:1px solid rgba(139,107,255,.35);
+}
+.sor-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sor-title{font-size:13px;font-weight:700;color:#f0f4ff;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sor-sub{font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+.sor-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+
+/* Alert & Limitation Callout in Settings */
+.limit-callout{
+  padding:11px 12px;border-radius:12px;
+  background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.35);
+  color:#e7dcf5;font-size:12px;line-height:1.58;
+}
+.limit-callout strong{color:#fde68a}
+.limit-callout ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.perm-state-pill{
+  font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:999px;
+  border:1px solid var(--border);background:#0a1228;color:var(--muted);
+}
+.perm-state-pill.ok{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.14);color:#a7f3d0}
+.perm-state-pill.warn{border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.14);color:#fde68a}
+.perm-state-pill.deny{border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.14);color:#fecaca}
+
+/* ================= Fullscreen Incoming Alert Overlay ================= */
+.incoming-overlay{
+  position:fixed;inset:0;z-index:2600;
+  background:radial-gradient(circle at 50% 18%,rgba(251,191,36,.24),rgba(239,68,68,.12) 34%,rgba(4,7,18,.97) 72%);
+  backdrop-filter:blur(14px);
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:calc(18px + var(--sat)) calc(18px + var(--sar)) calc(20px + var(--sab)) calc(18px + var(--sal));
+  overflow-y:auto;
+  animation:incomingFade .2s ease-out;
+}
+@keyframes incomingFade{from{opacity:0}to{opacity:1}}
+.incoming-top{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.incoming-live-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 12px;border-radius:999px;
+  background:rgba(248,113,113,.2);border:1px solid rgba(248,113,113,.65);
+  color:#fee2e2;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.04em;
+}
+.incoming-live-dot{
+  width:9px;height:9px;border-radius:50%;background:#fbbf24;
+  box-shadow:0 0 12px #fbbf24;animation:pulseDot 1s infinite;
+}
+@keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.38);opacity:.55}}
+.incoming-center{
+  flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;width:100%;max-width:500px;margin:14px auto;
+}
+.incoming-ring{
+  width:84px;height:84px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(251,191,36,.28),rgba(59,108,255,.32));
+  border:2px solid rgba(251,191,36,.75);
+  display:flex;align-items:center;justify-content:center;font-size:38px;
+  position:relative;
+  box-shadow:0 0 36px rgba(251,191,36,.35);
+  animation:bellShake 1.3s ease-in-out infinite;
+}
+@keyframes bellShake{
+  0%,100%{transform:rotate(0deg) scale(1)}
+  12%{transform:rotate(12deg) scale(1.06)}
+  24%{transform:rotate(-11deg) scale(1.06)}
+  36%{transform:rotate(8deg) scale(1.04)}
+  48%{transform:rotate(-6deg) scale(1.02)}
+  60%{transform:rotate(0deg) scale(1)}
+}
+.incoming-ring.muted{animation:none;border-color:rgba(148,163,184,.55);box-shadow:none}
+.incoming-heading{text-align:center}
+.incoming-heading h2{margin:0 0 4px;font-size:24px;color:#fff;letter-spacing:.01em}
+.incoming-heading p{margin:0;font-size:13.5px;color:#cbd7f8}
+.incoming-card{
+  width:100%;text-align:left;cursor:pointer;
+  background:rgba(12,20,44,.94);border:1.5px solid rgba(251,191,36,.65);
+  border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;
+  box-shadow:0 18px 50px rgba(0,0,0,.55);
+  transition:transform .12s,border-color .14s;
+}
+.incoming-card:active{transform:scale(.985)}
+.incoming-card-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:11.5px;color:#fde68a;
+}
+.incoming-card-visitor{font-size:15px;font-weight:700;color:#fff;display:inline-flex;align-items:center;gap:6px}
+.incoming-card-q{
+  font-size:17px;line-height:1.55;color:#f8faff;
+  max-height:28dvh;overflow-y:auto;white-space:pre-wrap;word-break:break-word;
+}
+.incoming-card-tap-hint{
+  font-size:12px;color:#93c5fd;display:flex;align-items:center;justify-content:space-between;
+  padding-top:8px;border-top:1px dashed rgba(147,197,253,.28);
+}
+.incoming-extra{
+  width:100%;display:flex;flex-direction:column;gap:6px;max-height:130px;overflow-y:auto;
+}
+.incoming-extra-title{font-family:var(--mono);font-size:11px;color:#b8c7ed}
+.incoming-extra-item{
+  width:100%;text-align:left;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:rgba(14,22,48,.85);border:1px solid var(--border);border-radius:11px;
+  padding:8px 11px;color:#e6eeff;font-size:13px;
+}
+.incoming-extra-q{
+  flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cbd7f8;
+}
+.incoming-bottom{
+  width:100%;max-width:500px;margin:0 auto;display:flex;flex-direction:column;gap:10px;
+}
+.incoming-cta{
+  width:100%;min-height:54px;border:0;border-radius:15px;
+  background:linear-gradient(135deg,#2563eb,#7c3aed);
+  color:#fff;font-size:16.5px;font-weight:800;cursor:pointer;
+  box-shadow:0 12px 30px rgba(59,108,255,.45);
+}
+.incoming-cta:active{transform:scale(.985)}
+.incoming-sub-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* ================= Lightbox & Toasts ================= */
+.lightbox{
+  position:fixed;inset:0;z-index:2500;
+  background:rgba(3,6,15,.94);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:calc(16px + var(--sat)) 16px calc(16px + var(--sab));gap:12px;
+}
+.lightbox img{max-width:100%;max-height:76dvh;border-radius:12px;object-fit:contain;border:1px solid var(--border)}
+.lightbox-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.toasts{
+  position:fixed;left:12px;right:12px;top:calc(58px + var(--sat));z-index:2200;
+  display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;
+}
+.toast{
+  max-width:420px;width:fit-content;pointer-events:auto;
+  background:#0f1834;border:1px solid #3c5496;color:#eef3ff;
+  border-radius:12px;padding:9px 14px;font-size:13px;line-height:1.45;
+  box-shadow:0 12px 32px rgba(0,0,0,.55);
+}
+.toast.ok{border-color:rgba(52,211,153,.6)}
+.toast.deny{border-color:rgba(248,113,113,.65);background:#28111c}
+.toast.warn{border-color:rgba(251,191,36,.6)}
+
+/* ================= Responsive Split Layout (>= 860px) ================= */
+@media(min-width:860px){
+  .app-body{display:grid;grid-template-columns:340px 1fr}
+  .pane-queue{border-right:1px solid var(--border)}
+  .back-btn{display:none}
+  .bottom-nav{max-width:340px;border-right:1px solid var(--border)}
+  .status-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= Auth Gate ================= -->
+<div class="auth-gate" id="auth-gate">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <img src="./icons/icon-192.png" alt="100T">
+      <div>
+        <span class="auth-badge">CARBON-BASED-100T · MOBILE APP</span>
+        <h1>碳基模型手机回复台</h1>
+      </div>
+    </div>
+    <p class="auth-desc">输入 <code>OPERATOR_TOKEN</code> 解锁按访客分组会话、即时回复、拍照/附件上传与暂停控制。令牌仅保存在本机浏览器 <code>localStorage</code>。</p>
+    <div class="banner offline" id="auth-offline-tip" style="border-radius:10px;border:1px solid rgba(248,113,113,.45);margin-bottom:12px">
+      <span class="banner-text">📡 当前处于离线状态，需联网验证令牌后才能登录。</span>
+    </div>
+    <form id="auth-form">
+      <div class="field">
+        <label for="token-input"><span>操作台令牌 (OPERATOR_TOKEN)</span></label>
+        <div class="input-wrap">
+          <input id="token-input" class="text-input mono" type="password" autocomplete="current-password" placeholder="粘贴 OPERATOR_TOKEN…" style="padding-right:44px">
+          <button type="button" class="input-suffix" id="toggle-token-vis" title="显示/隐藏令牌">👁️</button>
+        </div>
+      </div>
+
+      <details class="auth-adv" id="auth-adv">
+        <summary><span>⚙️ API 基址设置</span><span id="auth-api-summary" style="font-family:var(--mono);font-size:11px;color:#8fa6df">默认同源</span></summary>
+        <div class="auth-adv-body">
+          <input id="auth-api-input" class="text-input mono" type="url" inputmode="url" placeholder="留空即同源，例如 https://example.sprites.app">
+          <div class="row-btns">
+            <button type="button" class="btn sm" id="auth-test-api">测试连接</button>
+            <button type="button" class="btn sm" id="auth-reset-api">恢复同源</button>
+          </div>
+          <div style="font-size:11.5px;color:var(--dim);line-height:1.45">默认留空即使用当前站点同源 API；若本地打包 WebView 或对接其他实例，可填写完整 <code>https://...</code> 地址。</div>
+        </div>
+      </details>
+
+      <button type="submit" class="btn primary full" id="auth-submit">进入手机回复台</button>
+    </form>
+    <div class="auth-status" id="auth-status"></div>
+  </div>
+</div>
+
+<!-- ================= App Shell ================= -->
+<div class="app-shell" id="app-shell">
+  <header class="app-header">
+    <div class="hdr-left">
+      <img class="hdr-logo" src="./icons/icon-192.png" alt="100T">
+      <div class="hdr-title-col">
+        <span class="hdr-title">100T 回复台</span>
+        <button type="button" class="hdr-status-btn" id="hdr-status-btn" title="查看或切换状态">
+          <span class="s-dot" id="hdr-dot"></span>
+          <span id="hdr-status-text">连接中…</span>
+        </button>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <span class="queue-pill" id="hdr-queue-pill">待答 <strong id="hdr-waiting-count">0</strong></span>
+      <button type="button" class="hdr-btn icon-only" id="hdr-sound-btn" title="开关新问题铃声提醒">🔔</button>
+      <button type="button" class="hdr-btn pause-ready" id="hdr-pause-btn" title="全局暂停或恢复接单（影响所有访客）">⏸ 全局暂停</button>
+      <button type="button" class="hdr-btn icon-only" id="hdr-refresh-btn" title="立即刷新">↻</button>
+    </div>
+  </header>
+
+  <div class="banners">
+    <div class="banner offline" id="offline-banner">
+      <span class="banner-text" id="offline-banner-text">📡 当前处于离线状态</span>
+      <div class="banner-actions">
+        <button type="button" class="mini-btn" id="offline-retry-btn">重试</button>
+        <button type="button" class="mini-btn" id="offline-settings-btn">改基址</button>
+      </div>
+    </div>
+    <div class="banner notif-prompt" id="notif-prompt-banner">
+      <span class="banner-text">🔔 开启系统通知与强提醒（响铃 + 震动 + 全屏弹窗），新问题不错过</span>
+      <div class="banner-actions">
+        <button type="button" class="mini-btn" id="banner-enable-notif-btn">一键开启</button>
+        <button type="button" class="mini-btn" id="banner-dismiss-notif-btn">暂不</button>
+      </div>
+    </div>
+    <div class="banner paused" id="paused-banner">
+      <span class="banner-text" id="paused-banner-text">🌐 全局已暂停接单 — 所有访客暂时无法提交新提问</span>
+      <div class="banner-actions">
+        <button type="button" class="mini-btn" id="banner-resume-btn">⚡ 全局回来干活</button>
+      </div>
+    </div>
+    <div class="banner" id="perm-banner">
+      <span class="banner-text" id="perm-banner-text"></span>
+      <div class="banner-actions" id="perm-banner-actions"></div>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <!-- Tab 1: Queue List -->
+    <section class="pane pane-queue" id="view-queue">
+      <!-- Compact Global Sign Strip -->
+      <div class="queue-global-bar" id="queue-global-bar">
+        <div class="qgb-row">
+          <div class="qgb-left">
+            <span class="scope-badge global" id="qgb-scope-badge">🌐 全局标牌</span>
+            <span class="qgb-status" id="qgb-status-text">⚡ 在线干活中 · 全员接单</span>
+          </div>
+          <div class="qgb-right">
+            <button type="button" class="qgb-expand-btn" id="qgb-expand-btn" aria-expanded="false">切换标牌 ▾</button>
+            <button type="button" class="switch" id="qgb-master-switch" role="switch" aria-checked="false" title="全局状态开关：一键暂停或恢复所有访客接单"></button>
+          </div>
+        </div>
+        <div class="qgb-chips hidden" id="qgb-chips"></div>
+      </div>
+
+      <div class="queue-controls">
+        <div class="seg-tabs" role="tablist">
+          <button type="button" class="seg-btn active" data-filter="all">全部 <span class="seg-count" id="cnt-all">0</span></button>
+          <button type="button" class="seg-btn" data-filter="waiting">待答 <span class="seg-count" id="cnt-waiting">0</span></button>
+          <button type="button" class="seg-btn" data-filter="done">已答 <span class="seg-count" id="cnt-done">0</span></button>
+        </div>
+        <div class="search-row">
+          <input id="queue-search" class="search-input" type="search" placeholder="搜索访客编号、visitorId 或提问内容…">
+        </div>
+      </div>
+      <div class="session-list" id="session-list"></div>
+    </section>
+
+    <!-- Conversation Detail (Mobile full-screen / Desktop right pane) -->
+    <section class="pane pane-chat hidden" id="view-chat">
+      <div class="chat-head" id="chat-head">
+        <div class="chat-head-left">
+          <button type="button" class="back-btn" id="chat-back-btn" aria-label="返回队列">←</button>
+          <div class="chat-title-col">
+            <div class="chat-title-row">
+              <span class="s-dot" id="chat-dot"></span>
+              <span class="chat-title" id="chat-title">选择一个访客</span>
+              <span class="src-tag hidden" id="chat-src">WEB</span>
+            </div>
+            <span class="chat-sub" id="chat-sub">按 visitorId 分组</span>
+          </div>
+        </div>
+        <span class="chat-timer hidden" id="chat-timer"></span>
+      </div>
+
+      <!-- Per-Session Sign Zone (only affects this conversation) -->
+      <div class="session-sign-zone hidden" id="session-sign-zone">
+        <div class="ssz-head">
+          <div class="ssz-left">
+            <span class="scope-badge session">💬 会话内标牌</span>
+            <span class="ssz-current follow" id="ssz-current-text">未单独挂牌 · 跟随全局</span>
+          </div>
+          <div class="ssz-right">
+            <button type="button" class="global-ref-chip" id="ssz-global-ref" title="查看或切换全局标牌">🌐 全局：⚡在线</button>
+            <button type="button" class="qgb-expand-btn" id="ssz-toggle-drawer" aria-expanded="false">更多 ▾</button>
+          </div>
+        </div>
+        <div class="ssz-chips" id="ssz-chips"></div>
+        <div class="ssz-drawer hidden" id="ssz-drawer">
+          <div class="ssz-note-row">
+            <input id="ssz-note-input" class="ssz-note-input" type="text" placeholder="本会话标牌备注（可选，如：5分钟后回）">
+          </div>
+          <div class="ssz-actions">
+            <button type="button" class="btn sm primary hidden" id="ssz-notify-visitor-btn">📨 仅回复告知本访客</button>
+            <button type="button" class="btn sm" id="ssz-mute-btn">🔕 暂缓本会话强提醒</button>
+            <button type="button" class="btn sm hidden" id="ssz-clear-btn">清除本会话标牌</button>
+          </div>
+          <div class="ssz-hint">说明：单会话标牌沿用原有标牌指令流程（<code>/api/operator/status-command</code>），仅标记并作用于当前访客会话，不会切换全局暂停总开关（<code>/api/pause</code>）。</div>
+        </div>
+      </div>
+
+      <div class="chat-thread" id="chat-thread">
+        <div class="empty-box">
+          <h3>选择访客开始回复</h3>
+          <p>每位访客（按浏览器 <code>visitorId</code> 区分）的多次提问会自动归入同一会话窗口。</p>
+        </div>
+      </div>
+
+      <div class="composer hidden" id="chat-composer">
+        <div class="target-banner hidden" id="target-banner"></div>
+        <div class="quick-strip" id="quick-strip"></div>
+        <div class="pending-wrap hidden" id="pending-wrap">
+          <div class="pending-meta"><span id="pending-summary">附件 0/5</span><button type="button" class="mini-btn" id="clear-pending-btn">清空</button></div>
+          <div class="pending-list" id="pending-list"></div>
+        </div>
+        <div class="composer-input-row">
+          <textarea id="reply-ta" class="reply-ta" rows="1" placeholder="输入回复… 可粘贴图片，或输入 /睡觉 /pause 等指令"></textarea>
+          <button type="button" class="send-btn" id="send-btn">发送</button>
+        </div>
+        <div class="composer-tools">
+          <div class="tool-group">
+            <input id="camera-input" type="file" accept="image/*" capture="environment" class="hidden">
+            <input id="file-input" type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,image/avif,.pdf,.txt,.md,.csv,.json,.zip,.mp3,.wav,.m4a,.mp4,.webm,.mov,.doc,.docx,.xls,.xlsx,.ppt,.pptx" class="hidden">
+            <button type="button" class="tool-btn" id="camera-btn" title="调用手机相机拍照上传">📷 拍照</button>
+            <button type="button" class="tool-btn" id="file-btn" title="选择图片或文件（最多5个，单文件10MB，总计20MB）">📎 附件</button>
+            <button type="button" class="tool-btn" id="paste-btn" title="从剪贴板粘贴图片或文字">📋 粘贴</button>
+          </div>
+          <span class="composer-note" id="composer-note">支持仅发附件 · 可拖放</span>
+        </div>
+      </div>
+
+      <div class="done-footer hidden" id="chat-done-footer">
+        <span>✓ 该访客当前所有提问均已回复，对方继续追问将自动出现</span>
+        <span style="font-family:var(--mono)" id="chat-done-turns"></span>
+      </div>
+    </section>
+
+    <!-- Tab 2: Status & Global/Session Signs -->
+    <section class="pane hidden" id="view-status">
+      <div class="scroll-pane">
+        <!-- Global Sign Zone (NEW LAYER: affects all visitors) -->
+        <div class="card global-zone" id="global-zone-card">
+          <div class="card-title">
+            <span style="display:inline-flex;align-items:center;gap:6px"><span class="scope-badge global" id="status-global-scope">🌐 全局标牌区</span><span>影响所有访客</span></span>
+            <span id="status-updated-at"></span>
+          </div>
+
+          <div class="status-hero">
+            <div class="status-hero-emoji" id="status-hero-emoji">⚡</div>
+            <div class="status-hero-info">
+              <div class="status-hero-zh" id="status-hero-zh">在线干活中</div>
+              <div class="status-hero-en" id="status-hero-en">Online · Ready for carbon inference</div>
+              <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+                <span class="sync-pill" id="global-sync-pill">🟢 服务端正常接单</span>
+                <span class="sync-pill pending hidden" id="global-perm-pill">⏳ 等待审批</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="master-switch-box" id="global-master-box">
+            <div>
+              <div class="master-switch-title" id="global-master-title">🌐 全局挂牌开关（正常接单）</div>
+              <div class="master-switch-sub" id="global-master-sub">一键切换服务端 /api/pause 状态，开启后阻止所有访客提交新提问</div>
+            </div>
+            <button type="button" class="switch" id="global-master-switch" role="switch" aria-checked="false"></button>
+          </div>
+
+          <div class="kv-row" style="padding:4px 0">
+            <div class="kv-label">
+              <span style="font-size:12.5px">选全局离开标牌时同步暂停接单</span>
+              <span class="kv-sub">同时调用 <code>/api/operator/status-command</code> 与 <code>/api/pause</code></span>
+            </div>
+            <button type="button" class="switch on" id="pref-global-pause" role="switch" aria-checked="true"></button>
+          </div>
+
+          <div class="status-grid" id="status-grid"></div>
+
+          <div class="cmd-inline">
+            <input id="global-note-input" class="text-input" type="text" placeholder="全局标牌备注（可选，例如：半小时后回）" style="min-height:40px;font-size:13px">
+            <button type="button" class="btn ok" id="status-back-online" style="flex:0 0 auto;min-height:40px">⚡ 全局回来干活</button>
+          </div>
+        </div>
+
+        <!-- Per-Session Signs Overview -->
+        <div class="card session-zone">
+          <div class="card-title">
+            <span style="display:inline-flex;align-items:center;gap:6px"><span class="scope-badge session">💬 会话内标牌区</span><span>单会话独立管理</span></span>
+            <span id="session-override-count">0 个会话</span>
+          </div>
+          <div id="session-override-list" class="session-override-list"></div>
+        </div>
+
+        <!-- Direct Slash Command Input (preserved existing workflow) -->
+        <div class="card">
+          <div class="card-title"><span>SLASH COMMAND · 快捷指令</span><span>沿用原指令流程</span></div>
+          <form class="cmd-inline" id="status-cmd-form">
+            <input id="status-cmd-input" class="text-input mono" type="text" placeholder="如 /睡觉 困了、/吃饭、/pause、/回来干活" style="min-height:42px;font-size:13.5px">
+            <button type="submit" class="btn primary" style="flex:0 0 auto">执行</button>
+          </form>
+        </div>
+
+        <div class="card hidden" id="always-card">
+          <div class="card-title"><span>ALWAYS ALLOW · 已始终允许</span><button type="button" class="mini-btn" id="clear-all-always">全部清除</button></div>
+          <div class="always-chips" id="always-chips"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>PERMISSION LOG · 权限动态</span><span id="log-count">0</span></div>
+          <div class="log-list" id="log-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Settings -->
+    <section class="pane hidden" id="view-settings">
+      <div class="scroll-pane">
+        <div class="card">
+          <div class="card-title"><span>SERVER & API BASE · 服务与基址</span><span id="settings-conn-badge">未连接</span></div>
+          <div class="field" style="margin-bottom:0">
+            <label for="settings-api-input"><span>API 基址（留空默认同源）</span><span id="settings-origin-label" style="font-family:var(--mono);font-size:11px;color:var(--dim)"></span></label>
+            <input id="settings-api-input" class="text-input mono" type="url" inputmode="url" placeholder="默认同源（留空）">
+          </div>
+          <div class="row-btns">
+            <button type="button" class="btn primary sm" id="settings-save-api">保存并重连</button>
+            <button type="button" class="btn sm" id="settings-test-api">测试连接</button>
+            <button type="button" class="btn sm" id="settings-reset-api">恢复同源</button>
+          </div>
+          <div class="auth-status muted" id="settings-api-msg"></div>
+          <div class="kv-row">
+            <div class="kv-label"><span>后端通道状态</span><span class="kv-sub" id="settings-env-info">—</span></div>
+            <span style="font-family:var(--mono);font-size:11.5px;color:var(--muted)" id="settings-sync-time">未同步</span>
+          </div>
+          <div class="kv-row">
+            <div class="kv-label"><span>附件限制</span><span class="kv-sub" id="settings-attach-limits">最多 5 个 · 单文件 10 MB · 总计 20 MB</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>PWA & APP · 安装与离线</span><span id="pwa-mode-badge">浏览器模式</span></div>
+          <div class="kv-row">
+            <div class="kv-label"><span>Service Worker 离线壳</span><span class="kv-sub" id="sw-status-text">检查中…</span></div>
+            <button type="button" class="btn sm hidden" id="sw-update-btn">更新</button>
+          </div>
+          <div class="row-btns">
+            <button type="button" class="btn primary hidden" id="pwa-install-btn" style="flex:1">📲 安装到手机桌面</button>
+          </div>
+          <div id="pwa-install-hint" style="font-size:12.5px;color:var(--muted);line-height:1.55"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>STRONG ALERTS · 强提醒与系统通知</span>
+            <span class="perm-state-pill" id="notif-perm-pill">检查中</span>
+          </div>
+          <div class="kv-row">
+            <div class="kv-label"><span>新问题全屏覆盖弹窗</span><span class="kv-sub">有新提问到达时全屏强提醒，点击直接进入会话</span></div>
+            <button type="button" class="switch on" id="pref-fullscreen" role="switch" aria-checked="true"></button>
+          </div>
+          <div class="kv-row">
+            <div class="kv-label"><span>WebAudio 铃声提示</span><span class="kv-sub">新提问到达时播放多音符铃声（顶部 🔔 也可快速开关）</span></div>
+            <button type="button" class="switch on" id="pref-sound" role="switch" aria-checked="true"></button>
+          </div>
+          <div class="kv-row">
+            <div class="kv-label"><span>震动提醒 (navigator.vibrate)</span><span class="kv-sub">Android Chrome / TWA 手机强震动提醒（iOS Safari 不支持）</span></div>
+            <button type="button" class="switch on" id="pref-vibrate" role="switch" aria-checked="true"></button>
+          </div>
+          <div class="kv-row">
+            <div class="kv-label"><span>弹窗期间持续循环响铃/震动</span><span class="kv-sub">每 4.5 秒重响一次（最多 6 轮），点进会话或静音后立即停止</span></div>
+            <button type="button" class="switch on" id="pref-repeat" role="switch" aria-checked="true"></button>
+          </div>
+          <div class="kv-row">
+            <div class="kv-label"><span>PWA 系统通知弹窗</span><span class="kv-sub" id="notif-sub">轮询检测到新待答时推送系统通知，点击直达对应会话</span></div>
+            <button type="button" class="btn sm" id="pref-notif-btn">申请权限</button>
+          </div>
+          <div class="kv-row">
+            <div class="kv-label"><span>桌面应用角标 (App Badge)</span><span class="kv-sub" id="badge-status-sub">实时同步当前待答数量到桌面图标与标题栏</span></div>
+            <span style="font-family:var(--mono);font-size:12px;color:#fcd34d" id="badge-count-label">0</span>
+          </div>
+          <div class="row-btns">
+            <button type="button" class="btn sm" id="test-ringtone-btn">🔊 试听铃声</button>
+            <button type="button" class="btn sm warn" id="test-fullscreen-btn">🚨 测试全屏强提醒</button>
+            <button type="button" class="btn sm" id="test-notif-btn">🔔 测试系统通知</button>
+          </div>
+          <div class="limit-callout">
+            <strong>⚠️ 后台与锁屏推送限制说明：</strong>
+            <ul>
+              <li>当前强提醒基于前端定时轮询（前台 1.5s / 后台 3s 检测 <code>/api/operator/state</code>），在 <strong>App 打开前台或切到后台但进程未被系统杀掉/冻结时有效</strong>。</li>
+              <li>若手机<strong>锁屏较久、系统省电冻结后台定时器，或手滑划掉 App 进程</strong>，纯前端轮询会暂停；真正的锁屏/杀后台常驻推送需要服务端接入 <strong>Web Push（VAPID + 订阅接口）</strong> 或原生 FCM/APNs（本次未改动服务端 API）。</li>
+              <li>建议：Android 将浏览器/TWA 设为「电池无限制」并在值守期间保持 App 驻留后台；iOS 需先通过 Safari「添加到主屏幕」以 PWA 打开再授权通知。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>UPLOAD · 附件偏好</span></div>
+          <div class="kv-row">
+            <div class="kv-label"><span>超大拍照自动压缩</span><span class="kv-sub">单张图片超过 10 MB 时自动压缩为 JPEG</span></div>
+            <button type="button" class="switch on" id="pref-compress" role="switch" aria-checked="true"></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>ACCOUNT · 账号与版本</span></div>
+          <div class="row-btns">
+            <a id="web-console-link" class="btn" href="/operator" target="_blank" rel="noopener" style="text-decoration:none;flex:1">🖥️ 打开桌面网页版 (/operator)</a>
+            <button type="button" class="btn danger" id="logout-btn" style="flex:1">退出登录</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" id="bottom-nav" aria-label="主导航">
+    <button type="button" class="nav-btn active" data-tab="queue">
+      <span class="nav-ico">💬</span>
+      <span>队列</span>
+      <span class="nav-badge hidden" id="nav-waiting-badge">0</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="status">
+      <span class="nav-ico">⚡</span>
+      <span>状态</span>
+      <span class="nav-dot hidden" id="nav-status-dot"></span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="settings">
+      <span class="nav-ico">⚙️</span>
+      <span>设置</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Image Lightbox -->
+<div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true">
+  <img id="lightbox-img" src="" alt="">
+  <div class="lightbox-bar">
+    <a id="lightbox-open" class="btn sm" href="#" target="_blank" rel="noopener" style="text-decoration:none">原图 / 下载</a>
+    <button type="button" class="btn sm primary" id="lightbox-close">关闭</button>
+  </div>
+</div>
+
+<!-- Fullscreen Incoming Question Strong Alert Overlay -->
+<div class="incoming-overlay hidden" id="incoming-overlay" role="alertdialog" aria-modal="true" aria-labelledby="incoming-title">
+  <div class="incoming-top">
+    <span class="incoming-live-pill" id="incoming-live-pill"><span class="incoming-live-dot"></span><span id="incoming-pill-text">新问题强提醒</span></span>
+    <span style="font-family:var(--mono);font-size:12px;color:#fde68a" id="incoming-elapsed">刚刚到达</span>
+  </div>
+
+  <div class="incoming-center">
+    <div class="incoming-ring" id="incoming-ring">🔔</div>
+    <div class="incoming-heading">
+      <h2 id="incoming-title">新问题到达！</h2>
+      <p id="incoming-subtitle">碳基推理队列有新访客正在等你回复</p>
+    </div>
+
+    <button type="button" class="incoming-card" id="incoming-card">
+      <div class="incoming-card-meta">
+        <span class="incoming-card-visitor"><span id="incoming-visitor-label">访客 #1</span><span class="src-tag" id="incoming-src">WEB</span></span>
+        <span id="incoming-time">00:00:00</span>
+      </div>
+      <div class="incoming-card-q" id="incoming-question"></div>
+      <div class="incoming-card-tap-hint">
+        <span id="incoming-vid-hint"></span>
+        <strong>点击进入该会话 →</strong>
+      </div>
+    </button>
+
+    <div class="incoming-extra hidden" id="incoming-extra">
+      <div class="incoming-extra-title" id="incoming-extra-title">同时到达的其他新提问（点击直达）：</div>
+      <div id="incoming-extra-list" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+  </div>
+
+  <div class="incoming-bottom">
+    <button type="button" class="incoming-cta" id="incoming-enter-btn">💬 点击立即进入会话回复</button>
+    <div class="incoming-sub-actions">
+      <button type="button" class="btn" id="incoming-mute-btn">🔕 静音本次</button>
+      <button type="button" class="btn" id="incoming-dismiss-btn">稍后处理</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div class="toasts" id="toasts"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+// Storage keys (token key matches public/operator.html for seamless same-origin login)
+const STORAGE = {
+  TOKEN: "cb100t_operator_token",
+  API_BASE: "cb100t_operator_api_base",
+  CACHED_STATE: "cb100t_operator_cached_state_v1",
+  PREFS: "cb100t_operator_app_prefs_v1",
+  GLOBAL_SIGN: "cb100t_operator_global_sign_v1",
+  SESSION_SIGNS: "cb100t_operator_session_signs_v1",
+  SESSION_MUTED: "cb100t_operator_session_muted_v1",
+};
+
+const ORDERED_SIGN_KEYS = ["eating", "sleeping", "restroom", "slacking", "offwork", "online"];
+const FALLBACK_STATUSES = [
+  { key: "eating", command: "/吃饭", labelZh: "吃饭", activeLabelZh: "吃饭中", labelEn: "Go Eat", emoji: "🍚", activeText: "Model is eating…", requiresPermission: true },
+  { key: "sleeping", command: "/睡觉", labelZh: "睡觉", activeLabelZh: "睡觉中", labelEn: "Go to Sleep", emoji: "😴", activeText: "Model is sleeping…", requiresPermission: true },
+  { key: "restroom", command: "/上厕所", labelZh: "上厕所", activeLabelZh: "上厕所中", labelEn: "Restroom Break", emoji: "🚽", activeText: "Model is in the restroom…", requiresPermission: true },
+  { key: "slacking", command: "/摸鱼", labelZh: "摸鱼", activeLabelZh: "摸鱼中", labelEn: "Slack Off", emoji: "🐟", activeText: "Model is slacking off…", requiresPermission: true },
+  { key: "offwork", command: "/下班", labelZh: "下班", activeLabelZh: "已下班", labelEn: "Clock Out", emoji: "🚪", activeText: "Model is off work…", requiresPermission: true },
+  { key: "online", command: "/回来干活", labelZh: "回来干活", activeLabelZh: "在线干活中", labelEn: "Back to Work", emoji: "⚡", activeText: "Online · Ready for carbon inference", requiresPermission: false },
+];
+const SESSION_SIGN_NOTICE_TEXT = {
+  eating: "🍚 我先去吃饭补充碳基能量了，吃完马上回来回复你！",
+  sleeping: "😴 模型困了先去睡一会儿，醒了立刻回复你！",
+  restroom: "🚽 去趟洗手间清空下生物缓存，马上回来！",
+  slacking: "🐟 稍微摸会鱼缓一缓，一会儿认真回答你！",
+  offwork: "🚪 今日碳基模型已下班收工，有事明天再聊！",
+};
+
+const ALLOWED_IMAGE_EXTS = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif"]);
+const ALLOWED_FILE_EXTS = new Set([
+  ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif",
+  ".pdf", ".txt", ".md", ".csv", ".json", ".zip",
+  ".mp3", ".wav", ".m4a", ".mp4", ".webm", ".mov",
+  ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx",
+]);
+const MIME_TO_EXT = {
+  "image/png": ".png",
+  "image/jpeg": ".jpg",
+  "image/jpg": ".jpg",
+  "image/gif": ".gif",
+  "image/webp": ".webp",
+  "image/avif": ".avif",
+  "application/pdf": ".pdf",
+  "text/plain": ".txt",
+  "text/markdown": ".md",
+  "text/csv": ".csv",
+  "application/json": ".json",
+  "application/zip": ".zip",
+  "audio/mpeg": ".mp3",
+  "audio/wav": ".wav",
+  "audio/mp4": ".m4a",
+  "video/mp4": ".mp4",
+  "video/webm": ".webm",
+  "video/quicktime": ".mov",
+};
+
+// Runtime state
+let token = "";
+let apiBase = ""; // "" means same-origin
+let state = null;
+let activeTab = "queue"; // queue | status | settings
+let mobileInChat = false;
+let filterMode = "all"; // all | waiting | done
+let searchQuery = "";
+let selectedVisitorId = null;
+let pendingOpenVisitorId = "";
+let pollTimer = null;
+let pollingActive = false;
+let isRefreshing = false;
+let initializedData = false;
+let lastSyncAt = 0;
+let connectionError = "";
+let isOnline = navigator.onLine !== false;
+let knownWaitingJobIds = new Set();
+let lastSeenResultId = null;
+let lastThreadFp = "";
+let dismissedResultId = null;
+let notifPromptDismissed = false;
+let queueGlobalExpanded = false;
+let sessionDrawerOpen = false;
+let deferredInstallPrompt = null;
+let waitingSw = null;
+let swRegistration = null;
+
+// WebAudio + Fullscreen incoming alert runtime state
+let sharedAudioCtx = null;
+let incomingAlertItems = []; // [{ id, visitorId, visitorLabel, source, question, createdAt }]
+let incomingTestMode = false;
+let incomingAlertMuted = false;
+let incomingAlertOpenedAt = 0;
+let incomingRepeatTimer = null;
+let incomingRepeatCount = 0;
+const MAX_ALERT_REPEATS = 6;
+
+const drafts = new Map(); // visitorId -> text
+const replyTargetByVisitor = new Map(); // visitorId -> jobId
+const sendingVisitors = new Set();
+const pendingAttachments = new Map(); // visitorId -> [{file, previewUrl}]
+
+let prefs = loadPrefs();
+let globalSign = loadGlobalSign();
+let sessionSigns = loadSessionSigns(); // Map<visitorId, signObj>
+let sessionMuted = loadSessionMuted(); // Set<visitorId>
+
+function loadPrefs() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE.PREFS) || "{}");
+    return {
+      sound: raw.sound !== false,
+      vibrate: raw.vibrate !== false,
+      compress: raw.compress !== false,
+      fullscreenAlert: raw.fullscreenAlert !== false,
+      repeatAlert: raw.repeatAlert !== false,
+      systemNotif: raw.systemNotif !== false,
+      globalAutoPause: raw.globalAutoPause !== false,
+    };
+  } catch {
+    return {
+      sound: true,
+      vibrate: true,
+      compress: true,
+      fullscreenAlert: true,
+      repeatAlert: true,
+      systemNotif: true,
+      globalAutoPause: true,
+    };
+  }
+}
+function savePrefs() {
+  try { localStorage.setItem(STORAGE.PREFS, JSON.stringify(prefs)); } catch {}
+}
+
+function loadGlobalSign() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE.GLOBAL_SIGN) || "null");
+    if (raw && typeof raw.key === "string") {
+      return { key: raw.key, note: String(raw.note || ""), updatedAt: Number(raw.updatedAt || 0) };
+    }
+  } catch {}
+  return { key: "online", note: "", updatedAt: 0 };
+}
+function saveGlobalSign() {
+  try { localStorage.setItem(STORAGE.GLOBAL_SIGN, JSON.stringify(globalSign)); } catch {}
+}
+
+function loadSessionSigns() {
+  const map = new Map();
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE.SESSION_SIGNS) || "{}");
+    if (raw && typeof raw === "object") {
+      for (const [vid, val] of Object.entries(raw)) {
+        if (val && typeof val.key === "string") map.set(vid, val);
+      }
+    }
+  } catch {}
+  return map;
+}
+function saveSessionSigns() {
+  try {
+    localStorage.setItem(STORAGE.SESSION_SIGNS, JSON.stringify(Object.fromEntries(sessionSigns.entries())));
+  } catch {}
+}
+
+function loadSessionMuted() {
+  const set = new Set();
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE.SESSION_MUTED) || "[]");
+    if (Array.isArray(raw)) raw.forEach((v) => { if (typeof v === "string") set.add(v); });
+  } catch {}
+  return set;
+}
+function saveSessionMuted() {
+  try { localStorage.setItem(STORAGE.SESSION_MUTED, JSON.stringify([...sessionMuted])); } catch {}
+}
+
+function getOrderedStatuses() {
+  const raw = Array.isArray(state?.statuses) && state.statuses.length ? state.statuses : FALLBACK_STATUSES;
+  const byKey = new Map(raw.map((s) => [s.key, s]));
+  const ordered = [];
+  for (const k of ORDERED_SIGN_KEYS) {
+    if (byKey.has(k)) {
+      ordered.push(byKey.get(k));
+      byKey.delete(k);
+    }
+  }
+  for (const rest of byKey.values()) ordered.push(rest);
+  return ordered;
+}
+
+function getStatusMetaByKey(key) {
+  const list = getOrderedStatuses();
+  if (key === "paused") {
+    return {
+      key: "paused",
+      command: "/pause",
+      labelZh: "已暂停",
+      activeLabelZh: "已暂停接单",
+      labelEn: "Paused",
+      emoji: "⏸️",
+      activeText: "Model is paused (carbon weights resting)",
+    };
+  }
+  return list.find((s) => s.key === key) || list.find((s) => s.key === "online") || FALLBACK_STATUSES[5];
+}
+
+function isDesktopWide() {
+  return window.innerWidth >= 860;
+}
+
+function escHtml(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function fmtDuration(ms) {
+  const sec = Math.max(0, Math.floor(ms / 1000));
+  if (sec < 60) return `${sec}s`;
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  if (m < 60) return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  const h = Math.floor(m / 60);
+  return `${h}h${String(m % 60).padStart(2, "0")}m`;
+}
+
+function fmtTime(ts) {
+  if (!ts) return "";
+  const d = new Date(ts);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
+}
+
+function fmtBytes(n) {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / 1024 / 1024).toFixed(1)} MB`;
+}
+
+function normalizeApiBase(raw) {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return "";
+  const cleaned = trimmed.replace(/\/+$/, "");
+  let parsed;
+  try {
+    parsed = new URL(cleaned);
+  } catch {
+    throw new Error("API 基址格式无效，请以 http:// 或 https:// 开头");
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error("API 基址仅支持 http:// 或 https://");
+  }
+  return cleaned;
+}
+
+function apiUrl(path) {
+  if (/^https?:\/\//i.test(path)) return path;
+  const p = path.startsWith("/") ? path : "/" + path;
+  return apiBase ? `${apiBase}${p}` : p;
+}
+
+function setApiBase(nextBase) {
+  apiBase = nextBase;
+  if (apiBase) {
+    localStorage.setItem(STORAGE.API_BASE, apiBase);
+  } else {
+    localStorage.removeItem(STORAGE.API_BASE);
+  }
+  syncApiBaseInputs();
+}
+
+function syncApiBaseInputs() {
+  $("auth-api-input").value = apiBase;
+  $("settings-api-input").value = apiBase;
+  $("auth-api-summary").textContent = apiBase ? apiBase.replace(/^https?:\/\//, "") : "默认同源";
+  $("settings-origin-label").textContent = apiBase ? "自定义基址" : `同源 ${location.origin}`;
+  $("web-console-link").href = apiUrl("/operator");
+}
+
+function toast(msg, kind = "") {
+  const el = document.createElement("div");
+  el.className = "toast" + (kind ? " " + kind : "");
+  el.textContent = msg;
+  $("toasts").appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+function ensureAudioContext() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!sharedAudioCtx) sharedAudioCtx = new Ctx();
+    if (sharedAudioCtx.state === "suspended") {
+      sharedAudioCtx.resume().catch(() => {});
+    }
+    return sharedAudioCtx;
+  } catch {
+    return null;
+  }
+}
+
+// Auto-unlock WebAudio on first user gesture so ringtones can sound reliably on mobile browsers
+["pointerdown", "touchstart", "click", "keydown"].forEach((ev) => {
+  window.addEventListener(ev, () => {
+    if (sharedAudioCtx && sharedAudioCtx.state === "suspended") {
+      sharedAudioCtx.resume().catch(() => {});
+    } else if (!sharedAudioCtx) {
+      ensureAudioContext();
+    }
+  }, { passive: true, capture: true });
+});
+
+function playBeep(freq = 720, dur = 0.12) {
+  if (!prefs.sound) return;
+  try {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.08, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.01);
+  } catch {}
+}
+
+function playRingtone(forcePlay = false) {
+  if (!forcePlay && !prefs.sound) return;
+  try {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    const base = ctx.currentTime + 0.02;
+    // Two-burst melodic phone alert chime (C6-E6-G6-C7, then E6-G6-C7)
+    const notes = [
+      { f: 1046.5, t: 0.0, d: 0.14 },
+      { f: 1318.5, t: 0.13, d: 0.14 },
+      { f: 1568.0, t: 0.26, d: 0.16 },
+      { f: 2093.0, t: 0.41, d: 0.28 },
+      { f: 1318.5, t: 0.78, d: 0.14 },
+      { f: 1568.0, t: 0.91, d: 0.16 },
+      { f: 2093.0, t: 1.06, d: 0.34 },
+    ];
+    for (const n of notes) {
+      const start = base + n.t;
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc1.type = "triangle";
+      osc2.type = "sine";
+      osc1.frequency.setValueAtTime(n.f, start);
+      osc2.frequency.setValueAtTime(n.f * 2, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(0.16, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + n.d);
+      osc1.connect(gain);
+      osc2.connect(gain);
+      gain.connect(ctx.destination);
+      osc1.start(start);
+      osc2.start(start);
+      osc1.stop(start + n.d + 0.02);
+      osc2.stop(start + n.d + 0.02);
+    }
+  } catch {}
+}
+
+function vibrateAlert(pattern = [260, 120, 260, 120, 420], forceVibrate = false) {
+  if (!forceVibrate && !prefs.vibrate) return;
+  try {
+    if (typeof navigator.vibrate === "function") {
+      navigator.vibrate(pattern);
+    }
+  } catch {}
+}
+
+function stopVibration() {
+  try {
+    if (typeof navigator.vibrate === "function") {
+      navigator.vibrate(0);
+    }
+  } catch {}
+}
+
+async function sendSystemNotification(title, body, meta = {}, forceSend = false) {
+  if (!forceSend && !prefs.systemNotif) return false;
+  if (!("Notification" in window) || Notification.permission !== "granted") return false;
+  const visitorId = meta.visitorId || "";
+  const jobId = meta.jobId || "";
+  const tag = meta.tag || (jobId ? `cb100t-job-${jobId}` : "cb100t-new-question");
+  const options = {
+    body,
+    icon: "./icons/icon-192.png",
+    badge: "./icons/icon-192.png",
+    tag,
+    renotify: true,
+    requireInteraction: true,
+    vibrate: prefs.vibrate ? [260, 120, 260, 120, 420] : undefined,
+    data: {
+      visitorId,
+      jobId,
+      url: visitorId ? `./?visitor=${encodeURIComponent(visitorId)}` : "./",
+    },
+  };
+  try {
+    if ("serviceWorker" in navigator) {
+      const reg = swRegistration || (await navigator.serviceWorker.getRegistration("./"));
+      if (reg && typeof reg.showNotification === "function") {
+        await reg.showNotification(title, options);
+        return true;
+      }
+    }
+  } catch {}
+  try {
+    const n = new Notification(title, options);
+    n.onclick = () => {
+      try { window.focus(); } catch {}
+      n.close();
+      if (visitorId) enterIncomingSession(visitorId);
+    };
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function requestNotificationPermission() {
+  ensureAudioContext();
+  if (!("Notification" in window)) {
+    toast("当前浏览器不支持系统通知 API", "warn");
+    return "unsupported";
+  }
+  try {
+    const perm = await Notification.requestPermission();
+    notifPromptDismissed = true;
+    renderBanners();
+    renderSettingsPane();
+    if (perm === "granted") {
+      toast("✅ 已开启强提醒系统通知与铃声", "ok");
+      playBeep(880, 0.11);
+    } else if (perm === "denied") {
+      toast("通知权限已被拒绝，可在浏览器站点设置中重新打开", "deny");
+    }
+    return perm;
+  } catch {
+    return Notification.permission;
+  }
+}
+
+function updateAppBadge(count) {
+  const n = Math.max(0, Number(count) || 0);
+  document.title = n > 0 ? `(${n}) 100T 回复台` : "Carbon-Based-100T™ 回复台";
+  const countEl = $("badge-count-label");
+  if (countEl) countEl.textContent = String(n);
+  try {
+    if (n > 0 && typeof navigator.setAppBadge === "function") {
+      navigator.setAppBadge(n).catch?.(() => {});
+    } else if (typeof navigator.clearAppBadge === "function") {
+      navigator.clearAppBadge().catch?.(() => {});
+    }
+  } catch {}
+}
+
+// ================= Fullscreen Strong Alert Overlay =================
+function stopIncomingAlertLoop() {
+  if (incomingRepeatTimer) {
+    clearInterval(incomingRepeatTimer);
+    incomingRepeatTimer = null;
+  }
+  incomingRepeatCount = 0;
+  stopVibration();
+}
+
+function startIncomingAlertLoop(forceMedia = false) {
+  stopIncomingAlertLoop();
+  incomingAlertMuted = false;
+  $("incoming-ring").classList.remove("muted");
+  $("incoming-mute-btn").textContent = "🔕 静音本次";
+  playRingtone(forceMedia);
+  vibrateAlert([260, 120, 260, 120, 420], forceMedia);
+
+  if (prefs.repeatAlert) {
+    incomingRepeatTimer = setInterval(() => {
+      if (incomingAlertMuted || $("incoming-overlay").classList.contains("hidden")) {
+        stopIncomingAlertLoop();
+        return;
+      }
+      incomingRepeatCount += 1;
+      if (incomingRepeatCount >= MAX_ALERT_REPEATS) {
+        stopIncomingAlertLoop();
+        return;
+      }
+      playRingtone(false);
+      vibrateAlert([240, 110, 240]);
+    }, 4500);
+  }
+}
+
+function renderIncomingOverlay() {
+  const overlay = $("incoming-overlay");
+  if (!incomingAlertItems.length) {
+    overlay.classList.add("hidden");
+    stopIncomingAlertLoop();
+    return;
+  }
+  const primary = incomingAlertItems[0];
+  const extras = incomingAlertItems.slice(1);
+  const totalCount = incomingAlertItems.length;
+
+  $("incoming-pill-text").textContent = incomingTestMode
+    ? "模拟强提醒测试"
+    : (totalCount > 1 ? `新问题强提醒 · 共 ${totalCount} 条` : "新问题强提醒");
+  $("incoming-title").textContent = incomingTestMode
+    ? "🧪 全屏强提醒测试"
+    : (totalCount > 1 ? `收到 ${totalCount} 条新提问！` : "新问题到达！");
+  $("incoming-subtitle").textContent = incomingTestMode
+    ? "点击下方卡片或按钮即可关闭并返回工作台"
+    : "碳基推理队列有新访客正在等你回复，点击立即进入会话";
+
+  $("incoming-visitor-label").textContent = primary.visitorLabel || primary.visitorId;
+  $("incoming-src").textContent = primary.source === "openai-api" ? "API" : "WEB";
+  $("incoming-time").textContent = fmtTime(primary.createdAt || Date.now());
+  $("incoming-question").textContent = primary.question || "";
+  $("incoming-vid-hint").textContent = primary.visitorId ? `会话 ${primary.visitorId.slice(0, 14)}` : "模拟会话";
+
+  const extraWrap = $("incoming-extra");
+  const extraList = $("incoming-extra-list");
+  extraList.innerHTML = "";
+  if (extras.length) {
+    extraWrap.classList.remove("hidden");
+    $("incoming-extra-title").textContent = `同时到达的其他 ${extras.length} 条新提问（点击直达）：`;
+    for (const item of extras) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "incoming-extra-item";
+      btn.innerHTML = `<strong>${escHtml(item.visitorLabel || item.visitorId)}</strong><span class="incoming-extra-q">${escHtml(item.question)}</span><span>→</span>`;
+      btn.onclick = () => enterIncomingSession(item.visitorId);
+      extraList.appendChild(btn);
+    }
+  } else {
+    extraWrap.classList.add("hidden");
+  }
+
+  updateIncomingElapsedText();
+  overlay.classList.remove("hidden");
+}
+
+function updateIncomingElapsedText() {
+  if (!incomingAlertItems.length) return;
+  const primary = incomingAlertItems[0];
+  const baseTs = primary.createdAt || incomingAlertOpenedAt || Date.now();
+  const sec = Math.max(0, Math.floor((Date.now() - baseTs) / 1000));
+  $("incoming-elapsed").textContent = sec <= 1 ? "刚刚到达" : `已等待 ${fmtDuration(sec * 1000)}`;
+}
+
+function openIncomingOverlay(jobsList, { testMode = false, forceMedia = false } = {}) {
+  if (!jobsList.length) return;
+  incomingTestMode = Boolean(testMode);
+  incomingAlertOpenedAt = Date.now();
+  if (testMode) {
+    incomingAlertItems = jobsList.slice(0, 5);
+  } else {
+    // Merge newly arrived jobs, newest first, deduplicating by job id
+    const seen = new Set();
+    const merged = [];
+    for (const j of [...jobsList, ...incomingAlertItems.filter((x) => !x._isTest)]) {
+      if (!j || seen.has(j.id)) continue;
+      seen.add(j.id);
+      merged.push(j);
+    }
+    incomingAlertItems = merged.slice(0, 8);
+  }
+  renderIncomingOverlay();
+  startIncomingAlertLoop(forceMedia);
+}
+
+function muteIncomingAlert() {
+  incomingAlertMuted = true;
+  stopIncomingAlertLoop();
+  $("incoming-ring").classList.add("muted");
+  $("incoming-mute-btn").textContent = "🔇 已静音";
+}
+
+function dismissIncomingOverlay() {
+  stopIncomingAlertLoop();
+  incomingAlertItems = [];
+  incomingTestMode = false;
+  $("incoming-overlay").classList.add("hidden");
+}
+
+function enterIncomingSession(visitorId) {
+  const wasTest = incomingTestMode;
+  dismissIncomingOverlay();
+  if (wasTest) {
+    toast("✅ 全屏强提醒测试通过", "ok");
+    return;
+  }
+  if (visitorId && state?.sessions?.some((s) => s.visitorId === visitorId)) {
+    openVisitorChat(visitorId);
+    if (isDesktopWide()) {
+      setTimeout(() => $("reply-ta")?.focus(), 60);
+    }
+  } else {
+    activeTab = "queue";
+    mobileInChat = false;
+    updateLayoutVisibility();
+  }
+}
+
+function triggerStrongAlertForNewJobs(newJobs) {
+  if (!newJobs.length) return;
+  // Filter out sessions explicitly muted by operator in per-session sign zone
+  const alertable = newJobs.filter((j) => !sessionMuted.has(j.visitorId));
+  if (!alertable.length) return;
+
+  const latest = alertable[0];
+  const preview = latest.question.slice(0, 60);
+  const title = alertable.length > 1
+    ? `收到 ${alertable.length} 条新提问（最新：${latest.visitorLabel || "访客"}）`
+    : `${latest.visitorLabel || "新访客"} 发起提问`;
+
+  // Always toast + vibrate + ringtone
+  for (const job of alertable.slice(0, 3)) {
+    toast(`🔔 [${job.visitorLabel || job.visitorId}] 新提问：${job.question.slice(0, 42)}`, "warn");
+  }
+
+  // Send PWA Notification whenever page is hidden/unfocused (or when fullscreen modal is turned off)
+  const shouldSendNotif = document.visibilityState !== "visible" || !document.hasFocus() || !prefs.fullscreenAlert;
+  if (shouldSendNotif) {
+    sendSystemNotification(title, preview, { visitorId: latest.visitorId, jobId: latest.id });
+  }
+
+  // Check if user is actively typing in the exact same visitor's reply box right now
+  const typingSameVisitor =
+    document.visibilityState === "visible" &&
+    document.activeElement === $("reply-ta") &&
+    selectedVisitorId === latest.visitorId &&
+    (isDesktopWide() || mobileInChat) &&
+    alertable.every((j) => j.visitorId === selectedVisitorId);
+
+  if (prefs.fullscreenAlert && !typingSameVisitor) {
+    openIncomingOverlay(alertable, { testMode: false });
+  } else {
+    playRingtone(false);
+    vibrateAlert([260, 120, 260, 120, 420]);
+  }
+}
+
+// ================= API Client =================
+async function apiFetch(path, opts = {}) {
+  if (navigator.onLine === false) {
+    throw Object.assign(new Error("当前处于离线状态"), { isNetwork: true });
+  }
+  const headers = { ...(opts.headers || {}) };
+  if (opts.auth !== false && token) {
+    headers["x-operator-token"] = token;
+  }
+  if (opts.body && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
+  }
+  let res;
+  try {
+    res = await fetch(apiUrl(path), { ...opts, headers, cache: "no-store" });
+  } catch (e) {
+    throw Object.assign(new Error(e?.message || "网络连接失败"), { isNetwork: true });
+  }
+  if (res.status === 401 && opts.auth !== false) {
+    handleUnauthorized();
+    throw Object.assign(new Error("unauthorized"), { isAuth: true });
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || `HTTP ${res.status}`);
+  }
+  return data;
+}
+
+async function testApiConnection(baseUrlCandidate) {
+  const normalized = normalizeApiBase(baseUrlCandidate);
+  const url = normalized ? `${normalized}/api/status` : "/api/status";
+  const res = await fetch(url, { cache: "no-store" });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  if (!data || typeof data.status !== "string") throw new Error("目标不是 Carbon-Based-100T 服务");
+  return data;
+}
+
+function handleUnauthorized() {
+  stopPolling();
+  dismissIncomingOverlay();
+  token = "";
+  state = null;
+  initializedData = false;
+  localStorage.removeItem(STORAGE.TOKEN);
+  localStorage.removeItem(STORAGE.CACHED_STATE);
+  updateAppBadge(0);
+  $("auth-gate").classList.remove("hidden");
+  setAuthStatus("令牌无效或已过期，请重新输入 OPERATOR_TOKEN。", "err");
+  $("token-input").focus();
+}
+
+function setAuthStatus(msg, kind = "muted") {
+  const el = $("auth-status");
+  el.textContent = msg;
+  el.className = "auth-status " + kind;
+}
+
+function saveCachedState(data) {
+  try {
+    localStorage.setItem(STORAGE.CACHED_STATE, JSON.stringify({ savedAt: Date.now(), apiBase, data }));
+  } catch {}
+}
+
+function loadCachedState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE.CACHED_STATE) || "null");
+    if (raw && raw.data && Array.isArray(raw.data.sessions)) {
+      return raw;
+    }
+  } catch {}
+  return null;
+}
+
+// ================= Polling & Sync (Foreground 1.5s / Background 3s) =================
+function scheduleNextPoll() {
+  if (!pollingActive) return;
+  if (pollTimer) clearTimeout(pollTimer);
+  const delay = document.visibilityState === "hidden" ? 3000 : 1500;
+  pollTimer = setTimeout(async () => {
+    pollTimer = null;
+    if (!pollingActive) return;
+    await refreshState(false);
+    scheduleNextPoll();
+  }, delay);
+}
+
+function startPolling() {
+  stopPolling();
+  pollingActive = true;
+  scheduleNextPoll();
+}
+
+function stopPolling() {
+  pollingActive = false;
+  if (pollTimer) {
+    clearTimeout(pollTimer);
+    pollTimer = null;
+  }
+}
+
+async function refreshState(isInitial = false, manual = false, fromBoot = false) {
+  if (isRefreshing && !isInitial) return;
+  if (!token) return;
+  isRefreshing = true;
+  if (manual) $("hdr-refresh-btn").classList.add("spinning");
+  try {
+    const data = await apiFetch("/api/operator/state");
+    connectionError = "";
+    isOnline = true;
+    lastSyncAt = Date.now();
+    saveCachedState(data);
+    processStateUpdate(data, isInitial);
+    if (manual) toast("已刷新最新队列", "ok");
+  } catch (e) {
+    if (e.isAuth) {
+      throw e;
+    }
+    connectionError = e.message || "网络异常";
+    if (isInitial) {
+      // If offline/unreachable on automatic boot and we have a cached snapshot, allow read-only offline viewing
+      const cached = loadCachedState();
+      if (fromBoot && cached && (!isOnline || e.isNetwork)) {
+        lastSyncAt = cached.savedAt || 0;
+        processStateUpdate(cached.data, true);
+        toast("离线/断网模式：已加载上次缓存的会话", "warn");
+        return;
+      }
+      setAuthStatus("连接失败：" + connectionError, "err");
+      throw e;
+    }
+    renderConnectivity();
+  } finally {
+    isRefreshing = false;
+    $("hdr-refresh-btn").classList.remove("spinning");
+  }
+}
+
+function syncGlobalSignWithServer(data) {
+  if (!data) return;
+  if (!data.paused && data.status === "online" && !data.pendingPermission) {
+    if (globalSign.key !== "online") {
+      globalSign = { key: "online", note: "", updatedAt: data.statusUpdatedAt || Date.now() };
+      saveGlobalSign();
+    }
+  } else if (data.paused && globalSign.key === "online") {
+    globalSign = { key: "paused", note: data.statusNote || "", updatedAt: data.statusUpdatedAt || Date.now() };
+    saveGlobalSign();
+  }
+}
+
+function getEffectiveGlobalDisplay() {
+  const pausedNow = Boolean(state?.paused);
+  const serverStatus = state?.status || "online";
+  if (pausedNow) {
+    if (globalSign.key && globalSign.key !== "online" && globalSign.key !== "paused") {
+      const m = getStatusMetaByKey(globalSign.key);
+      return {
+        key: m.key,
+        emoji: m.emoji,
+        labelZh: m.activeLabelZh || m.labelZh,
+        shortZh: m.labelZh,
+        en: m.activeText,
+        paused: true,
+        note: globalSign.note || state?.statusNote || "",
+      };
+    }
+    return {
+      key: "paused",
+      emoji: "⏸️",
+      labelZh: "已暂停接单",
+      shortZh: "暂停",
+      en: "Model is paused (all visitors paused)",
+      paused: true,
+      note: globalSign.note || state?.statusNote || "",
+    };
+  }
+  if (globalSign.key && globalSign.key !== "online" && globalSign.key !== "paused") {
+    const m = getStatusMetaByKey(globalSign.key);
+    return {
+      key: m.key,
+      emoji: m.emoji,
+      labelZh: m.activeLabelZh || m.labelZh,
+      shortZh: m.labelZh,
+      en: m.activeText,
+      paused: false,
+      note: globalSign.note || state?.statusNote || "",
+    };
+  }
+  const sm = getStatusMetaByKey(serverStatus);
+  return {
+    key: sm.key,
+    emoji: state?.statusEmoji || sm.emoji,
+    labelZh: state?.statusLabelZh || sm.activeLabelZh || sm.labelZh,
+    shortZh: sm.labelZh,
+    en: state?.statusText || sm.activeText,
+    paused: false,
+    note: state?.statusNote || "",
+  };
+}
+
+function processStateUpdate(data, isInitial) {
+  const sessions = Array.isArray(data.sessions) ? data.sessions : [];
+  const allJobs = Array.isArray(data.jobs) ? data.jobs : [];
+  const prevWaiting = new Set(knownWaitingJobIds);
+  const currentWaiting = new Set(allJobs.filter((j) => j.status === "waiting").map((j) => j.id));
+
+  const newlyArrived = [];
+  if (initializedData) {
+    for (const job of allJobs) {
+      if (job.status === "waiting" && !prevWaiting.has(job.id)) {
+        newlyArrived.push(job);
+      }
+    }
+  }
+  knownWaitingJobIds = currentWaiting;
+
+  const res = data.lastPermissionResult;
+  if (res && res.id && res.id !== lastSeenResultId) {
+    const first = !initializedData;
+    lastSeenResultId = res.id;
+    dismissedResultId = null;
+    if (!first) {
+      if (res.decision === "allow_once") {
+        toast(`✅ 提问者批准了 ${res.command}（允许一次）`, "ok");
+        playBeep(880, 0.14);
+      } else if (res.decision === "always_allow") {
+        toast(`✅ 提问者批准了 ${res.command}（始终允许）`, "ok");
+        playBeep(960, 0.14);
+      } else if (res.decision === "deny") {
+        toast(`❌ 提问者拒绝了 ${res.command}，继续干活吧`, "deny");
+        playBeep(300, 0.22);
+        vibrateAlert([200, 80, 200]);
+      }
+    }
+  }
+
+  state = data;
+  initializedData = true;
+  syncGlobalSignWithServer(data);
+
+  // If fullscreen overlay is open for real jobs, drop any that were answered elsewhere
+  if (!incomingTestMode && incomingAlertItems.length) {
+    const stillWaiting = incomingAlertItems.filter((item) => currentWaiting.has(item.id));
+    if (stillWaiting.length !== incomingAlertItems.length) {
+      incomingAlertItems = stillWaiting;
+      renderIncomingOverlay();
+    }
+  }
+
+  if (newlyArrived.length) {
+    if (!selectedVisitorId) selectedVisitorId = newlyArrived[0].visitorId;
+    triggerStrongAlertForNewJobs(newlyArrived);
+  }
+
+  // Deep-link open visitor from ?visitor=... or notification click
+  if (pendingOpenVisitorId && sessions.some((s) => s.visitorId === pendingOpenVisitorId)) {
+    const targetVid = pendingOpenVisitorId;
+    pendingOpenVisitorId = "";
+    selectedVisitorId = targetVid;
+    activeTab = "queue";
+    if (!isDesktopWide()) mobileInChat = true;
+  } else if (selectedVisitorId && !sessions.some((s) => s.visitorId === selectedVisitorId)) {
+    selectedVisitorId = sessions[0]?.visitorId || null;
+    if (!selectedVisitorId) mobileInChat = false;
+  } else if (!selectedVisitorId && sessions.length > 0 && isDesktopWide()) {
+    selectedVisitorId = sessions[0].visitorId;
+  }
+
+  updateAppBadge(state.queue || 0);
+  renderAll();
+  if (isInitial) {
+    $("auth-gate").classList.add("hidden");
+  }
+}
+
+// ================= Classification & Helpers =================
+function classifyStatus(key) {
+  if (key === "online") return "online";
+  if (key === "paused") return "paused";
+  if (key === "sleeping" || key === "offwork") return "sleep";
+  return "away";
+}
+
+function getSelectedSession() {
+  if (!state?.sessions?.length || !selectedVisitorId) return null;
+  return state.sessions.find((s) => s.visitorId === selectedVisitorId) || null;
+}
+
+function getActiveTargetJob(session) {
+  if (!session) return null;
+  const waitingMsgs = session.messages.filter((m) => m.status === "waiting");
+  if (!waitingMsgs.length) return null;
+  const preferred = replyTargetByVisitor.get(session.visitorId);
+  return waitingMsgs.find((m) => m.id === preferred) || waitingMsgs[0];
+}
+
+function parseLocalSpecialCommand(text) {
+  const t = (text || "").trim().toLowerCase();
+  if (t === "/pause" || t === "/暂停") return { type: "pause", paused: true };
+  if (t === "/resume" || t === "/恢复") return { type: "pause", paused: false };
+  return null;
+}
+
+function isStatusSlashCommand(text) {
+  if (!text || !text.trim().startsWith("/")) return false;
+  if (parseLocalSpecialCommand(text)) return true;
+  if (!state?.statuses) return false;
+  const cmd = text.trim().split(/\s+/)[0].toLowerCase();
+  for (const s of state.statuses) {
+    if (s.command.toLowerCase() === cmd) return true;
+    if (Array.isArray(s.aliases) && s.aliases.some((a) => a.toLowerCase() === cmd)) return true;
+  }
+  return false;
+}
+
+// ================= Rendering =================
+function renderAll() {
+  renderConnectivity();
+  renderHeader();
+  renderBanners();
+  renderQueue();
+  renderChat();
+  renderStatusPane();
+  renderSettingsPane();
+  updateLayoutVisibility();
+}
+
+function renderConnectivity() {
+  const offline = !isOnline;
+  const hasErr = Boolean(connectionError);
+  $("auth-offline-tip").classList.toggle("show", offline);
+
+  const banner = $("offline-banner");
+  if (offline) {
+    banner.classList.add("show");
+    $("offline-banner-text").textContent = lastSyncAt
+      ? `📡 当前已离线 · 展示 ${fmtTime(lastSyncAt)} 缓存，恢复网络后自动同步`
+      : "📡 当前处于离线状态 · 等待恢复网络后自动重连";
+  } else if (hasErr) {
+    banner.classList.add("show");
+    $("offline-banner-text").textContent = `⚠️ 服务连接异常 (${apiBase || "同源"})：${connectionError}`;
+  } else {
+    banner.classList.remove("show");
+  }
+
+  $("settings-conn-badge").textContent = offline ? "离线" : (hasErr ? "连接异常" : (state ? "已连接" : "未连接"));
+  $("settings-sync-time").textContent = lastSyncAt ? `同步于 ${fmtTime(lastSyncAt)}` : "未同步";
+  updateComposerDisabledState();
+}
+
+function renderHeader() {
+  const sndBtn = $("hdr-sound-btn");
+  sndBtn.textContent = prefs.sound ? "🔔" : "🔕";
+  sndBtn.classList.toggle("sound-muted", !prefs.sound);
+  sndBtn.title = prefs.sound ? "新问题铃声：已开启（点击静音）" : "新问题铃声：已静音（点击开启）";
+
+  if (!state) return;
+  const gd = getEffectiveGlobalDisplay();
+  const cls = !isOnline ? "offline" : (gd.paused ? "paused" : classifyStatus(gd.key));
+  $("hdr-dot").className = "s-dot" + (cls === "online" ? "" : " " + cls);
+  $("hdr-status-text").textContent = !isOnline
+    ? "离线（缓存）"
+    : `🌐 ${gd.emoji} ${gd.labelZh}${gd.paused && gd.key !== "paused" ? " · 已暂停" : ""}`;
+
+  const q = state.queue || 0;
+  $("hdr-waiting-count").textContent = String(q);
+  $("hdr-queue-pill").className = "queue-pill" + (q > 0 ? " has-waiting" : "");
+
+  const pauseBtn = $("hdr-pause-btn");
+  if (state.paused) {
+    pauseBtn.className = "hdr-btn paused";
+    pauseBtn.textContent = "▶ 恢复全员";
+  } else {
+    pauseBtn.className = "hdr-btn pause-ready";
+    pauseBtn.textContent = "⏸ 全局暂停";
+  }
+
+  // Bottom nav badges
+  const navBadge = $("nav-waiting-badge");
+  if (q > 0) {
+    navBadge.textContent = q > 99 ? "99+" : String(q);
+    navBadge.classList.remove("hidden");
+  } else {
+    navBadge.classList.add("hidden");
+  }
+  const hasStatusAlert = Boolean(state.paused || state.pendingPermission || sessionSigns.size > 0);
+  $("nav-status-dot").classList.toggle("hidden", !hasStatusAlert);
+}
+
+function renderBanners() {
+  // Show notification permission prompt banner after login when default
+  const canAskNotif = Boolean(token && state && "Notification" in window && Notification.permission === "default" && !notifPromptDismissed);
+  $("notif-prompt-banner").classList.toggle("show", canAskNotif);
+
+  if (!state) return;
+  const gd = getEffectiveGlobalDisplay();
+  $("paused-banner").classList.toggle("show", Boolean(state.paused));
+  if (state.paused) {
+    const signLabel = gd.key !== "paused" ? `${gd.emoji} ${gd.labelZh} · ` : "⏸️ ";
+    $("paused-banner-text").textContent = `🌐 全局标牌：${signLabel}服务端已暂停接单 — 所有访客暂时无法提交新提问`;
+  }
+
+  const pb = $("perm-banner");
+  const pText = $("perm-banner-text");
+  const pAct = $("perm-banner-actions");
+  pAct.innerHTML = "";
+
+  if (state.pendingPermission) {
+    const p = state.pendingPermission;
+    const waitS = Math.max(0, Math.round((Date.now() - p.requestedAt) / 1000));
+    pb.className = "banner show perm-pending";
+    pText.textContent = `⏳ 申请中：${p.emoji || ""} ${p.command} · 等待提问方审批 (${waitS}s)`;
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "mini-btn";
+    cancelBtn.textContent = "撤回";
+    cancelBtn.onclick = cancelPendingPermission;
+    pAct.appendChild(cancelBtn);
+  } else if (state.lastPermissionResult && state.lastPermissionResult.id !== dismissedResultId) {
+    const r = state.lastPermissionResult;
+    const recent = Date.now() - (r.decidedAt || 0) < 90000;
+    if (recent && ["deny", "allow_once", "always_allow", "auto_allowed"].includes(r.decision)) {
+      const ago = fmtTime(r.decidedAt);
+      if (r.decision === "deny") {
+        pb.className = "banner show perm-deny";
+        pText.textContent = `❌ [${ago}] 提问者拒绝了 ${r.command}，状态未变。`;
+      } else if (r.decision === "allow_once") {
+        pb.className = "banner show perm-ok";
+        pText.textContent = `✅ [${ago}] 提问者批准 ${r.command}（允许一次）`;
+      } else if (r.decision === "always_allow") {
+        pb.className = "banner show perm-ok";
+        pText.textContent = `✅ [${ago}] 提问者批准 ${r.command}（始终允许）`;
+      } else {
+        pb.className = "banner show perm-ok";
+        pText.textContent = `⚡ [${ago}] ${r.command} 已自动生效`;
+      }
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "mini-btn";
+      closeBtn.textContent = "知道了";
+      closeBtn.onclick = () => {
+        dismissedResultId = r.id;
+        pb.className = "banner";
+      };
+      pAct.appendChild(closeBtn);
+    } else {
+      pb.className = "banner";
+    }
+  } else {
+    pb.className = "banner";
+  }
+}
+
+function getFilteredSessions() {
+  const all = state?.sessions || [];
+  let list = all;
+  if (filterMode === "waiting") list = all.filter((s) => s.status === "waiting");
+  else if (filterMode === "done") list = all.filter((s) => s.status === "done");
+  const q = searchQuery.trim().toLowerCase();
+  if (q) {
+    list = list.filter((s) =>
+      (s.label || "").toLowerCase().includes(q) ||
+      (s.visitorId || "").toLowerCase().includes(q) ||
+      (s.lastQuestion || "").toLowerCase().includes(q) ||
+      (s.messages || []).some((m) => (m.question || "").toLowerCase().includes(q))
+    );
+  }
+  return list;
+}
+
+function renderQueueGlobalBar() {
+  const bar = $("queue-global-bar");
+  const gd = getEffectiveGlobalDisplay();
+  const isPaused = Boolean(state?.paused);
+  bar.classList.toggle("is-paused", isPaused);
+  $("qgb-scope-badge").className = "scope-badge global" + (isPaused ? " paused" : "");
+  $("qgb-status-text").textContent = isPaused
+    ? `${gd.emoji} ${gd.labelZh} · 已暂停全员`
+    : `${gd.emoji} ${gd.labelZh} · 正常接单`;
+
+  const sw = $("qgb-master-switch");
+  sw.classList.toggle("on", isPaused);
+  sw.setAttribute("aria-checked", String(isPaused));
+
+  const expBtn = $("qgb-expand-btn");
+  expBtn.setAttribute("aria-expanded", String(queueGlobalExpanded));
+  expBtn.textContent = queueGlobalExpanded ? "收起 ▴" : "切换标牌 ▾";
+
+  const chipsWrap = $("qgb-chips");
+  chipsWrap.classList.toggle("hidden", !queueGlobalExpanded);
+  if (queueGlobalExpanded) {
+    chipsWrap.innerHTML = "";
+    const statuses = getOrderedStatuses();
+    for (const s of statuses) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isActive = gd.key === s.key;
+      const isPending = state?.pendingPermission?.status === s.key;
+      let cls = "sign-pill-btn";
+      if (isActive) {
+        const cat = classifyStatus(s.key);
+        cls += cat === "online" ? " active-ok" : (isPaused ? " active-paused" : (cat === "sleep" ? " active-sleep" : " active-away"));
+      }
+      if (isPending) cls += " pending";
+      btn.className = cls;
+      btn.textContent = `${s.emoji} ${s.labelZh}`;
+      btn.onclick = () => applyGlobalSign(s);
+      chipsWrap.appendChild(btn);
+    }
+  }
+}
+
+function renderQueue() {
+  renderQueueGlobalBar();
+  const all = state?.sessions || [];
+  const waitingSessions = all.filter((s) => s.status === "waiting");
+  const doneSessions = all.filter((s) => s.status === "done");
+  $("cnt-all").textContent = String(all.length);
+  $("cnt-waiting").textContent = String(waitingSessions.length);
+  $("cnt-done").textContent = String(doneSessions.length);
+
+  document.querySelectorAll(".seg-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.filter === filterMode);
+  });
+
+  const list = $("session-list");
+  const sessions = getFilteredSessions();
+  list.innerHTML = "";
+
+  if (!sessions.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-box";
+    if (searchQuery.trim()) {
+      empty.innerHTML = `<h3>没有匹配的访客</h3><p>换个关键词或清空搜索条件试试。</p>`;
+    } else if (filterMode === "waiting") {
+      empty.innerHTML = `<h3>暂无待答提问 🎉</h3><p>当前队列已清空，可以歇会儿或切到「全部」查看历史访客会话。</p>`;
+    } else {
+      empty.innerHTML = `<h3>等待访客发起对话…</h3><p>每位访客（按浏览器 <code>visitorId</code> 分组）的提问都会实时显示在这里。</p>`;
+    }
+    list.appendChild(empty);
+    return;
+  }
+
+  for (const s of sessions) {
+    const card = document.createElement("button");
+    card.type = "button";
+    const isSel = s.visitorId === selectedVisitorId;
+    card.className = `session-card ${s.status}${isSel ? " selected" : ""}`;
+    const timerTxt = s.status === "waiting" && s.oldestWaitingAt
+      ? `等待 ${fmtDuration(Date.now() - s.oldestWaitingAt)}`
+      : `共 ${s.totalCount} 轮`;
+    const srcLabel = s.source === "openai-api" ? "API" : "WEB";
+    const badgeTxt = s.waitingCount > 0 ? `待答 ${s.waitingCount}` : "已答";
+    const draftHint = (drafts.get(s.visitorId) || "").trim() ? " · [草稿]" : "";
+    const pendingFilesCount = (pendingAttachments.get(s.visitorId) || []).length;
+    const attachHint = pendingFilesCount ? ` · [📎${pendingFilesCount}]` : "";
+    const sSign = sessionSigns.get(s.visitorId);
+    const isMuted = sessionMuted.has(s.visitorId);
+    let signRowHtml = "";
+    if (sSign || isMuted) {
+      const pills = [];
+      if (sSign) {
+        pills.push(`<span class="sc-sign-pill">💬 ${escHtml(sSign.emoji || "")} ${escHtml(sSign.activeLabelZh || sSign.labelZh)}</span>`);
+      }
+      if (isMuted) {
+        pills.push(`<span class="sc-sign-pill muted">🔕 已暂缓强提醒</span>`);
+      }
+      signRowHtml = `<div class="sc-sign-row">${pills.join("")}</div>`;
+    }
+
+    card.innerHTML = `
+      <div class="sc-top">
+        <span class="sc-name">${escHtml(s.label)}<span class="src-tag">${srcLabel}</span></span>
+        <span class="badge ${s.status}">${escHtml(badgeTxt)}</span>
+      </div>
+      ${signRowHtml}
+      <div class="sc-q">${escHtml(s.lastQuestion)}</div>
+      <div class="sc-foot">
+        <span class="sc-timer ${s.status}" data-visitor-timer="${escHtml(s.visitorId)}" data-mode="short">${escHtml(timerTxt)}${escHtml(draftHint + attachHint)}</span>
+        <span>${escHtml(s.visitorId.slice(0, 12))} · ${escHtml(fmtTime(s.lastActivityAt))}</span>
+      </div>
+    `;
+    card.onclick = () => openVisitorChat(s.visitorId);
+    list.appendChild(card);
+  }
+}
+
+function openVisitorChat(visitorId) {
+  const prevVid = selectedVisitorId;
+  selectedVisitorId = visitorId;
+  activeTab = "queue";
+  if (!isDesktopWide() && !mobileInChat) {
+    mobileInChat = true;
+    try { history.pushState({ view: "chat", visitorId }, ""); } catch {}
+  }
+  // Sync composer textarea & per-session note input only when switching visitor
+  if (prevVid !== visitorId) {
+    const ta = $("reply-ta");
+    ta.value = drafts.get(visitorId) || "";
+    autoResizeTextarea(ta);
+    const noteEl = $("ssz-note-input");
+    if (noteEl) noteEl.value = sessionSigns.get(visitorId)?.note || "";
+    lastThreadFp = "";
+  }
+  renderQueue();
+  renderChat(true);
+  updateLayoutVisibility();
+}
+
+function closeMobileChat(fromPopState = false) {
+  if (!mobileInChat) return;
+  mobileInChat = false;
+  updateLayoutVisibility();
+  if (!fromPopState && history.state?.view === "chat") {
+    try { history.back(); } catch {}
+  }
+}
+
+function buildAttachmentElements(attachments) {
+  const wrap = document.createElement("div");
+  wrap.className = "msg-attachments";
+  for (const a of attachments || []) {
+    const resolved = apiUrl(a.url);
+    if (a.kind === "image") {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "img-thumb-btn";
+      btn.title = `查看大图：${a.name}`;
+      const img = document.createElement("img");
+      img.src = resolved;
+      img.alt = a.name;
+      img.loading = "lazy";
+      btn.appendChild(img);
+      btn.onclick = () => openLightbox(resolved, a.name);
+      wrap.appendChild(btn);
+    } else {
+      const link = document.createElement("a");
+      link.className = "file-chip";
+      link.href = resolved;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.download = a.name;
+      link.textContent = `📎 ${a.name} · ${fmtBytes(a.size)} · 下载`;
+      wrap.appendChild(link);
+    }
+  }
+  return wrap;
+}
+
+function computeChatFp(session, targetJob) {
+  if (!session) return "none";
+  const msgsFp = session.messages.map((m) =>
+    `${m.id}:${m.status}:${m.replyZh || ""}:${m.replyEn || ""}:${(m.attachments || []).map((a) => a.id).join("+")}`
+  ).join(",");
+  return `${session.visitorId}|${targetJob?.id || ""}|${session.waitingCount}|${msgsFp}`;
+}
+
+function renderSessionSignZone(session) {
+  const zone = $("session-sign-zone");
+  if (!session) {
+    zone.classList.add("hidden");
+    return;
+  }
+  zone.classList.remove("hidden");
+
+  const sSign = sessionSigns.get(session.visitorId);
+  const isMuted = sessionMuted.has(session.visitorId);
+  const gd = getEffectiveGlobalDisplay();
+
+  const curEl = $("ssz-current-text");
+  if (sSign) {
+    curEl.className = "ssz-current";
+    curEl.textContent = `${sSign.emoji} ${sSign.activeLabelZh || sSign.labelZh}${sSign.note ? `（${sSign.note}）` : ""}${isMuted ? " · 已暂缓" : ""}`;
+  } else if (isMuted) {
+    curEl.className = "ssz-current";
+    curEl.textContent = "🔕 仅暂缓本会话强提醒";
+  } else {
+    curEl.className = "ssz-current follow";
+    curEl.textContent = "未单独挂牌 · 跟随全局";
+  }
+
+  const gRef = $("ssz-global-ref");
+  gRef.className = "global-ref-chip" + (gd.paused ? " paused" : "");
+  gRef.textContent = `🌐 全局：${gd.emoji}${gd.shortZh}${gd.paused && gd.key !== "paused" ? "·暂停" : ""}`;
+
+  $("ssz-toggle-drawer").setAttribute("aria-expanded", String(sessionDrawerOpen));
+  $("ssz-toggle-drawer").textContent = sessionDrawerOpen ? "收起 ▴" : "更多 ▾";
+  $("ssz-drawer").classList.toggle("hidden", !sessionDrawerOpen);
+
+  // Render the 6 per-session sign buttons
+  const chips = $("ssz-chips");
+  chips.innerHTML = "";
+  const statuses = getOrderedStatuses();
+  for (const s of statuses) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    const isActive = sSign ? sSign.key === s.key : (s.key === "online" && !isMuted);
+    const isPending = state?.pendingPermission?.status === s.key &&
+      String(state?.pendingPermission?.note || "").includes(session.label);
+    let cls = "sign-pill-btn";
+    if (sSign && isActive) cls += " active-session";
+    else if (!sSign && s.key === "online") cls += " active-ok";
+    if (isPending) cls += " pending";
+    btn.className = cls;
+    btn.textContent = `${s.emoji} ${s.labelZh}`;
+    btn.title = `仅对 ${session.label} 选择标牌：${s.command}（沿用原标牌指令流程）`;
+    btn.onclick = () => applySessionSign(session, s);
+    chips.appendChild(btn);
+  }
+
+  // Drawer action buttons
+  const notifyBtn = $("ssz-notify-visitor-btn");
+  const canReplyNotice = Boolean(sSign && sSign.key !== "online" && session.waitingCount > 0);
+  notifyBtn.classList.toggle("hidden", !canReplyNotice);
+  if (canReplyNotice) {
+    notifyBtn.textContent = `📨 仅回复告知 ${session.label}（${sSign.emoji}${sSign.labelZh}）`;
+  }
+
+  const muteBtn = $("ssz-mute-btn");
+  muteBtn.textContent = isMuted ? "🔔 恢复本会话强提醒" : "🔕 暂缓本会话强提醒";
+  muteBtn.className = isMuted ? "btn sm warn" : "btn sm";
+
+  $("ssz-clear-btn").classList.toggle("hidden", !sSign && !isMuted);
+}
+
+function renderChat(force = false) {
+  const session = getSelectedSession();
+  const thread = $("chat-thread");
+  const composer = $("chat-composer");
+  const doneFoot = $("chat-done-footer");
+
+  renderSessionSignZone(session);
+
+  if (!session) {
+    $("chat-title").textContent = "选择一个访客";
+    $("chat-sub").textContent = "按 visitorId 分组";
+    $("chat-src").classList.add("hidden");
+    $("chat-timer").classList.add("hidden");
+    $("chat-dot").className = "s-dot offline";
+    composer.classList.add("hidden");
+    doneFoot.classList.add("hidden");
+    if (lastThreadFp !== "empty") {
+      lastThreadFp = "empty";
+      thread.innerHTML = `<div class="empty-box"><h3>选择访客开始回复</h3><p>每位访客（按浏览器 <code>visitorId</code> 区分）的多次提问会自动归入同一会话窗口。</p></div>`;
+    }
+    return;
+  }
+
+  const isWaiting = session.waitingCount > 0;
+  const targetJob = getActiveTargetJob(session);
+  const srcName = session.source === "openai-api" ? "API" : "WEB";
+
+  $("chat-dot").className = "s-dot" + (isWaiting ? " away" : "");
+  $("chat-title").textContent = session.label;
+  $("chat-sub").textContent = `${session.visitorId} · 共 ${session.totalCount} 轮`;
+  $("chat-src").textContent = srcName;
+  $("chat-src").classList.remove("hidden");
+
+  const timerEl = $("chat-timer");
+  timerEl.classList.remove("hidden");
+  timerEl.className = "chat-timer" + (isWaiting ? " waiting" : "");
+  timerEl.dataset.visitorTimer = session.visitorId;
+  timerEl.dataset.mode = "long";
+  timerEl.textContent = isWaiting && session.oldestWaitingAt
+    ? `思考 ${fmtDuration(Date.now() - session.oldestWaitingAt)}`
+    : `已答 ${session.totalCount} 轮`;
+
+  // Only re-render thread DOM when messages or active target actually changed
+  const fp = computeChatFp(session, targetJob);
+  if (force || fp !== lastThreadFp) {
+    const wasNearBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 90;
+    lastThreadFp = fp;
+    thread.innerHTML = "";
+
+    session.messages.forEach((job, idx) => {
+      const turn = document.createElement("div");
+      turn.className = "turn-block";
+      const isTurnWaiting = job.status === "waiting";
+      const isTarget = targetJob && targetJob.id === job.id;
+
+      const userMsg = document.createElement("div");
+      userMsg.className = "msg user" + (isTurnWaiting ? " waiting-turn" : "") + (isTarget ? " target-turn" : "");
+      if (isTurnWaiting) {
+        userMsg.onclick = () => {
+          replyTargetByVisitor.set(session.visitorId, job.id);
+          renderChat(true);
+        };
+      }
+
+      const uMeta = document.createElement("div");
+      uMeta.className = "msg-meta";
+      const leftMeta = document.createElement("span");
+      leftMeta.textContent = `第 ${idx + 1} 轮 · #${job.id.slice(0, 6)}`;
+      const rightMeta = document.createElement("span");
+      rightMeta.style.cssText = "display:inline-flex;align-items:center;gap:6px";
+      if (isTarget && session.waitingCount > 1) {
+        const tp = document.createElement("span");
+        tp.className = "target-pill";
+        tp.textContent = "正在回复此条";
+        rightMeta.appendChild(tp);
+      } else if (isTurnWaiting) {
+        const wp = document.createElement("span");
+        wp.className = "wait-pill";
+        wp.textContent = "待回复";
+        rightMeta.appendChild(wp);
+      }
+      const ts = document.createElement("span");
+      ts.textContent = fmtTime(job.createdAt);
+      rightMeta.appendChild(ts);
+      uMeta.append(leftMeta, rightMeta);
+
+      const uBody = document.createElement("div");
+      uBody.className = "msg-body";
+      uBody.textContent = job.question;
+      userMsg.append(uMeta, uBody);
+      turn.appendChild(userMsg);
+
+      if (!isTurnWaiting) {
+        const modelMsg = document.createElement("div");
+        modelMsg.className = "msg model";
+        const lat = fmtDuration((job.answeredAt || Date.now()) - job.createdAt);
+        const via = job.answeredBy === "discord" ? "Discord" : job.answeredBy === "operator" ? "操作台" : "API";
+        const mMeta = document.createElement("div");
+        mMeta.className = "msg-meta";
+        mMeta.innerHTML = `<span>100T · ${escHtml(via)}</span><span>耗时 ${escHtml(lat)} · ${escHtml(fmtTime(job.answeredAt))}</span>`;
+        modelMsg.appendChild(mMeta);
+
+        if (job.replyZh) {
+          const zhBody = document.createElement("div");
+          zhBody.className = "msg-body";
+          zhBody.textContent = job.replyZh;
+          modelMsg.appendChild(zhBody);
+        }
+
+        if (job.attachments?.length) {
+          modelMsg.appendChild(buildAttachmentElements(job.attachments));
+        }
+
+        if (job.replyZh) {
+          const enBody = document.createElement("div");
+          const isPending = job.replyEn === "(translation pending)";
+          enBody.className = "msg-en" + (isPending ? " pending" : "");
+          enBody.textContent = `EN: ${job.replyEn || "(translation pending)"}`;
+          if (isPending) {
+            const badge = document.createElement("span");
+            badge.className = "pending-pill";
+            badge.textContent = "pending占位";
+            enBody.appendChild(badge);
+          }
+          modelMsg.appendChild(enBody);
+        }
+
+        turn.appendChild(modelMsg);
+      }
+
+      thread.appendChild(turn);
+    });
+
+    if (force || wasNearBottom) {
+      thread.scrollTop = thread.scrollHeight;
+    }
+  }
+
+  // Composer vs Done footer (textarea stays mounted so mobile IME is never disrupted!)
+  if (isWaiting && targetJob) {
+    composer.classList.remove("hidden");
+    doneFoot.classList.add("hidden");
+
+    const tb = $("target-banner");
+    if (session.waitingCount > 1) {
+      tb.classList.remove("hidden");
+      tb.textContent = `该访客有 ${session.waitingCount} 条待答 · 当前回复 #${targetJob.id.slice(0, 6)}「${targetJob.question.slice(0, 22)}${targetJob.question.length > 22 ? "…" : ""}」（点击气泡可切换）`;
+    } else {
+      tb.classList.add("hidden");
+    }
+
+    renderQuickReplies(session, targetJob);
+    renderPendingAttachments(session.visitorId);
+    $("composer-note").textContent = state.translationConfigured
+      ? "自动附带英文直译 · 支持拍照/附件"
+      : "中文 + pending占位 · 支持拍照/附件";
+    updateComposerDisabledState();
+  } else {
+    composer.classList.add("hidden");
+    doneFoot.classList.remove("hidden");
+    $("chat-done-turns").textContent = `${session.totalCount} turns`;
+  }
+}
+
+function renderQuickReplies(session, targetJob) {
+  const strip = $("quick-strip");
+  const list = state?.quickReplies || [];
+  const key = `${session.visitorId}:${targetJob.id}:${sendingVisitors.has(session.visitorId)}:${!isOnline}:${list.length}`;
+  if (strip.dataset.key === key) return;
+  strip.dataset.key = key;
+  strip.innerHTML = "";
+  const disabled = sendingVisitors.has(session.visitorId) || !isOnline;
+  for (const qr of list) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "quick-chip";
+    btn.disabled = disabled;
+    btn.textContent = `⚡ ${qr.label}`;
+    btn.title = `一键发送：${qr.text}`;
+    btn.onclick = () => sendReply(session.visitorId, targetJob.id, qr.text, false);
+    strip.appendChild(btn);
+  }
+}
+
+function renderPendingAttachments(visitorId) {
+  const wrap = $("pending-wrap");
+  const listEl = $("pending-list");
+  const pending = pendingAttachments.get(visitorId) || [];
+  if (!pending.length) {
+    wrap.classList.add("hidden");
+    listEl.innerHTML = "";
+    return;
+  }
+  const limits = state?.attachmentLimits || { maxFiles: 5, maxFileBytes: 10 * 1024 * 1024, maxTotalBytes: 20 * 1024 * 1024 };
+  const totalBytes = pending.reduce((sum, x) => sum + x.file.size, 0);
+  $("pending-summary").textContent = `待发送附件 ${pending.length}/${limits.maxFiles} · ${fmtBytes(totalBytes)} / ${fmtBytes(limits.maxTotalBytes)}`;
+  wrap.classList.remove("hidden");
+  listEl.innerHTML = "";
+  const isSending = sendingVisitors.has(visitorId);
+
+  pending.forEach((item, idx) => {
+    const chip = document.createElement("div");
+    chip.className = "pending-chip";
+    if (item.previewUrl) {
+      const img = document.createElement("img");
+      img.src = item.previewUrl;
+      img.alt = item.file.name;
+      chip.appendChild(img);
+    }
+    const info = document.createElement("div");
+    info.className = "pending-info";
+    const name = document.createElement("span");
+    name.className = "pending-name";
+    name.textContent = item.file.name;
+    name.title = item.file.name;
+    const size = document.createElement("span");
+    size.className = "pending-size";
+    size.textContent = fmtBytes(item.file.size);
+    info.append(name, size);
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "pending-del";
+    del.textContent = "×";
+    del.disabled = isSending;
+    del.title = "移除附件";
+    del.onclick = () => {
+      const arr = pendingAttachments.get(visitorId) || [];
+      const [removed] = arr.splice(idx, 1);
+      if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
+      pendingAttachments.set(visitorId, arr);
+      renderPendingAttachments(visitorId);
+      renderQueue();
+    };
+    chip.append(info, del);
+    listEl.appendChild(chip);
+  });
+}
+
+function updateComposerDisabledState() {
+  const session = getSelectedSession();
+  const vid = session?.visitorId;
+  const isSending = vid ? sendingVisitors.has(vid) : false;
+  const disabled = isSending || !isOnline;
+  $("send-btn").disabled = disabled;
+  $("send-btn").textContent = isSending ? "发送中…" : (!isOnline ? "离线" : "发送");
+  $("camera-btn").disabled = isSending;
+  $("file-btn").disabled = isSending;
+  $("paste-btn").disabled = isSending;
+}
+
+function renderStatusPane() {
+  if (!state) return;
+  const gd = getEffectiveGlobalDisplay();
+  const isPaused = Boolean(state.paused);
+
+  $("global-zone-card").classList.toggle("is-paused", isPaused);
+  $("status-global-scope").className = "scope-badge global" + (isPaused ? " paused" : "");
+  $("status-hero-emoji").textContent = gd.emoji || "⚡";
+  $("status-hero-zh").textContent = `全局：${gd.labelZh}`;
+  $("status-hero-en").textContent = gd.en + (gd.note ? ` · 备注：${gd.note}` : "");
+  $("status-updated-at").textContent = state.statusUpdatedAt ? `更新于 ${fmtTime(state.statusUpdatedAt)}` : "";
+
+  const syncPill = $("global-sync-pill");
+  if (isPaused) {
+    syncPill.className = "sync-pill paused";
+    syncPill.textContent = "🔴 已同步服务端暂停 (/api/pause · 影响所有访客)";
+  } else {
+    syncPill.className = "sync-pill";
+    syncPill.textContent = `🟢 服务端正常接单 · 状态: ${state.statusLabelZh || state.status}`;
+  }
+
+  const permPill = $("global-perm-pill");
+  if (state.pendingPermission) {
+    permPill.classList.remove("hidden");
+    permPill.textContent = `⏳ 审批中：${state.pendingPermission.emoji || ""} ${state.pendingPermission.command}`;
+  } else {
+    permPill.classList.add("hidden");
+  }
+
+  // Global Master Switch
+  $("global-master-box").classList.toggle("is-paused", isPaused);
+  $("global-master-title").textContent = isPaused
+    ? `🌐 全局挂牌开关：已开启（${gd.emoji} ${gd.labelZh}）`
+    : "🌐 全局挂牌开关：已关闭（正常接单）";
+  $("global-master-sub").textContent = isPaused
+    ? "服务端 /api/pause 已暂停，所有访客均无法提交新提问；关闭即全员恢复"
+    : "一键切换服务端 /api/pause 状态，开启后阻止所有访客提交新提问";
+  const mSw = $("global-master-switch");
+  mSw.classList.toggle("on", isPaused);
+  mSw.setAttribute("aria-checked", String(isPaused));
+
+  const autoPauseSw = $("pref-global-pause");
+  autoPauseSw.classList.toggle("on", prefs.globalAutoPause);
+  autoPauseSw.setAttribute("aria-checked", String(prefs.globalAutoPause));
+
+  // Global 6-sign grid
+  const grid = $("status-grid");
+  grid.innerHTML = "";
+  const alwaysSet = new Set(state.alwaysAllowed || []);
+  for (const s of getOrderedStatuses()) {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    const isCurrent = gd.key === s.key;
+    const isPending = state.pendingPermission?.status === s.key;
+    let cls = "status-tile";
+    if (isCurrent) {
+      const cat = classifyStatus(s.key);
+      cls += cat === "online" ? " active" : (cat === "sleep" ? " active-sleep" : " active-away");
+    }
+    if (isPending) cls += " pending";
+    tile.className = cls;
+    tile.innerHTML = `
+      <div class="status-tile-top">
+        <span>${escHtml(s.emoji)} ${escHtml(s.labelZh)}</span>
+        ${alwaysSet.has(s.key) ? '<span class="auto-tag">∞ 自动</span>' : ""}
+      </div>
+      <span class="status-tile-cmd">全局 · ${escHtml(s.command)}</span>
+    `;
+    tile.onclick = () => applyGlobalSign(s);
+    grid.appendChild(tile);
+  }
+
+  // Per-session overrides overview card
+  renderSessionOverridesCard();
+
+  // Always-allowed list
+  const al = state.alwaysAllowed || [];
+  const alwaysCard = $("always-card");
+  if (al.length) {
+    alwaysCard.classList.remove("hidden");
+    const chips = $("always-chips");
+    chips.innerHTML = "";
+    for (const k of al) {
+      const meta = (state.statuses || []).find((s) => s.key === k);
+      const pill = document.createElement("span");
+      pill.className = "always-pill";
+      pill.innerHTML = `<span>${escHtml((meta?.emoji || "") + " " + (meta?.command || k))}</span>`;
+      const x = document.createElement("button");
+      x.type = "button";
+      x.textContent = "×";
+      x.title = "清除此项始终允许";
+      x.onclick = () => clearAlwaysAllow(k);
+      pill.appendChild(x);
+      chips.appendChild(pill);
+    }
+  } else {
+    alwaysCard.classList.add("hidden");
+  }
+
+  // Permission history
+  const hist = state.permissionHistory || [];
+  $("log-count").textContent = String(hist.length);
+  const logList = $("log-list");
+  logList.innerHTML = "";
+  if (!hist.length) {
+    logList.innerHTML = `<div style="font-size:12.5px;color:var(--dim);padding:6px 2px">暂无状态申请与审批记录</div>`;
+  } else {
+    const map = {
+      allow_once: "允许一次",
+      always_allow: "始终允许",
+      auto_allowed: "自动允许",
+      deny: "已拒绝",
+      applied: "已生效",
+      cancelled: "已撤回",
+      superseded: "已覆盖",
+    };
+    for (const h of hist.slice(0, 20)) {
+      const row = document.createElement("div");
+      const cls = h.decision === "deny" ? "deny" : (["allow_once", "always_allow", "auto_allowed", "applied"].includes(h.decision) ? "ok" : "");
+      row.className = "log-row " + cls;
+      row.innerHTML = `<span>${escHtml(h.emoji || "")} ${escHtml(h.command)} · ${escHtml(map[h.decision] || h.decision)}</span><span class="log-time">${escHtml(fmtTime(h.decidedAt || h.requestedAt))}</span>`;
+      logList.appendChild(row);
+    }
+  }
+}
+
+function renderSessionOverridesCard() {
+  const listEl = $("session-override-list");
+  const sessionsById = new Map((state?.sessions || []).map((s) => [s.visitorId, s]));
+  const vids = new Set([...sessionSigns.keys(), ...sessionMuted.values()]);
+  $("session-override-count").textContent = `${vids.size} 个会话`;
+  listEl.innerHTML = "";
+
+  if (!vids.size) {
+    listEl.innerHTML = `<div style="font-size:12.5px;color:var(--muted);line-height:1.5">当前没有单独挂牌的会话。进入任意访客对话后，可在顶部「💬 会话内标牌区」为该会话单独选择 🍚吃饭 / 😴睡觉 / 🚽上厕所 / 🐟摸鱼 / 🚪下班 / ⚡回来干活，仅影响该会话且不改动全局开关。</div>`;
+    return;
+  }
+
+  for (const vid of vids) {
+    const s = sessionsById.get(vid);
+    const sign = sessionSigns.get(vid);
+    const muted = sessionMuted.has(vid);
+    const row = document.createElement("div");
+    row.className = "session-override-row";
+
+    const info = document.createElement("div");
+    info.className = "sor-info";
+    const title = document.createElement("div");
+    title.className = "sor-title";
+    title.innerHTML = `<span>${escHtml(s?.label || vid)}</span>`
+      + (sign ? `<span class="sc-sign-pill">${escHtml(sign.emoji || "")} ${escHtml(sign.activeLabelZh || sign.labelZh)}</span>` : "")
+      + (muted ? `<span class="sc-sign-pill muted">🔕 已暂缓强提醒</span>` : "");
+    const sub = document.createElement("div");
+    sub.className = "sor-sub";
+    sub.textContent = `${vid.slice(0, 16)}${sign?.updatedAt ? ` · ${fmtTime(sign.updatedAt)}` : ""}`;
+    info.append(title, sub);
+
+    const acts = document.createElement("div");
+    acts.className = "sor-actions";
+    if (s) {
+      const goBtn = document.createElement("button");
+      goBtn.type = "button";
+      goBtn.className = "btn sm";
+      goBtn.textContent = "进入会话";
+      goBtn.onclick = () => openVisitorChat(vid);
+      acts.appendChild(goBtn);
+    }
+    const clrBtn = document.createElement("button");
+    clrBtn.type = "button";
+    clrBtn.className = "btn sm danger";
+    clrBtn.textContent = "清除";
+    clrBtn.onclick = () => clearSessionSign(vid);
+    acts.appendChild(clrBtn);
+
+    row.append(info, acts);
+    listEl.appendChild(row);
+  }
+}
+
+function renderSettingsPane() {
+  if (state) {
+    const tr = state.translationConfigured ? "翻译: 已配置" : "翻译: pending占位";
+    const dc = state.discordConnected ? "Discord: 已连" : "Discord: 本地";
+    $("settings-env-info").textContent = `${dc} · ${tr}`;
+    const lim = state.attachmentLimits;
+    if (lim) {
+      $("settings-attach-limits").textContent = `最多 ${lim.maxFiles} 个 · 单文件 ${fmtBytes(lim.maxFileBytes)} · 总计 ${fmtBytes(lim.maxTotalBytes)}`;
+    }
+  }
+
+  $("pref-fullscreen").classList.toggle("on", prefs.fullscreenAlert);
+  $("pref-fullscreen").setAttribute("aria-checked", String(prefs.fullscreenAlert));
+  $("pref-sound").classList.toggle("on", prefs.sound);
+  $("pref-sound").setAttribute("aria-checked", String(prefs.sound));
+  $("pref-vibrate").classList.toggle("on", prefs.vibrate);
+  $("pref-vibrate").setAttribute("aria-checked", String(prefs.vibrate));
+  $("pref-repeat").classList.toggle("on", prefs.repeatAlert);
+  $("pref-repeat").setAttribute("aria-checked", String(prefs.repeatAlert));
+  $("pref-compress").classList.toggle("on", prefs.compress);
+  $("pref-compress").setAttribute("aria-checked", String(prefs.compress));
+
+  // Notification status
+  const nBtn = $("pref-notif-btn");
+  const nPill = $("notif-perm-pill");
+  if (!("Notification" in window)) {
+    nBtn.textContent = "不支持";
+    nBtn.disabled = true;
+    nBtn.className = "btn sm";
+    nPill.textContent = "浏览器不支持";
+    nPill.className = "perm-state-pill";
+    $("notif-sub").textContent = "当前环境不支持 Notification API（iOS 需先添加到主屏幕）";
+  } else if (Notification.permission === "granted") {
+    nBtn.textContent = prefs.systemNotif ? "已开启" : "已暂停";
+    nBtn.disabled = false;
+    nBtn.className = prefs.systemNotif ? "btn sm ok" : "btn sm";
+    nPill.textContent = prefs.systemNotif ? "通知已授权" : "已授权(手动关)";
+    nPill.className = "perm-state-pill ok";
+    $("notif-sub").textContent = "轮询检测到新待答时推送系统通知，点击直达对应会话（点击按钮可切换开关）";
+  } else if (Notification.permission === "denied") {
+    nBtn.textContent = "已被禁用";
+    nBtn.disabled = true;
+    nBtn.className = "btn sm danger";
+    nPill.textContent = "已被浏览器阻止";
+    nPill.className = "perm-state-pill deny";
+    $("notif-sub").textContent = "请在手机浏览器「站点设置 → 通知」中允许本站通知权限";
+  } else {
+    nBtn.textContent = "申请通知权限";
+    nBtn.disabled = false;
+    nBtn.className = "btn sm primary";
+    nPill.textContent = "待申请权限";
+    nPill.className = "perm-state-pill warn";
+    $("notif-sub").textContent = "点击申请 PWA Notification 通知权限，配合轮询提醒新待答";
+  }
+
+  // App Badge capability status
+  const hasBadging = typeof navigator.setAppBadge === "function";
+  $("badge-status-sub").textContent = hasBadging
+    ? "已支持 Badging API：桌面图标角标与页面标题同步显示待答数"
+    : "当前浏览器未开放 Badging API，已降级为标题栏 (N) 计数提醒";
+  $("badge-count-label").textContent = String(state?.queue || 0);
+
+  // PWA mode
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  $("pwa-mode-badge").textContent = isStandalone ? "独立 App 模式" : "浏览器模式";
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  if (isStandalone) {
+    $("pwa-install-hint").textContent = "当前正以已安装的独立 App 模式运行。";
+  } else if (deferredInstallPrompt) {
+    $("pwa-install-hint").textContent = "可一键安装到手机主屏幕，获得全屏无地址栏体验与离线外壳缓存。";
+  } else if (isIOS) {
+    $("pwa-install-hint").textContent = "iOS 安装：点击 Safari 底部「分享」图标 → 选择「添加到主屏幕」。";
+  } else {
+    $("pwa-install-hint").textContent = "Android Chrome 安装：点击右上角菜单「⋮」→「安装应用 / 添加到主屏幕」。";
+  }
+}
+
+function updateLayoutVisibility() {
+  const wide = isDesktopWide();
+  const qPane = $("view-queue");
+  const cPane = $("view-chat");
+  const sPane = $("view-status");
+  const setPane = $("view-settings");
+  const nav = $("bottom-nav");
+
+  document.querySelectorAll(".nav-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === activeTab);
+  });
+
+  if (wide) {
+    nav.classList.remove("hidden");
+    qPane.classList.toggle("hidden", activeTab !== "queue");
+    sPane.classList.toggle("hidden", activeTab !== "status");
+    setPane.classList.toggle("hidden", activeTab !== "settings");
+    cPane.classList.remove("hidden");
+  } else {
+    if (mobileInChat && activeTab === "queue" && selectedVisitorId) {
+      qPane.classList.add("hidden");
+      sPane.classList.add("hidden");
+      setPane.classList.add("hidden");
+      cPane.classList.remove("hidden");
+      nav.classList.add("hidden");
+    } else {
+      cPane.classList.add("hidden");
+      nav.classList.remove("hidden");
+      qPane.classList.toggle("hidden", activeTab !== "queue");
+      sPane.classList.toggle("hidden", activeTab !== "status");
+      setPane.classList.toggle("hidden", activeTab !== "settings");
+    }
+  }
+}
+
+// ================= Attachments (Upload / Camera / Paste / Compress) =================
+function getFileExt(name) {
+  const idx = String(name || "").lastIndexOf(".");
+  return idx >= 0 ? name.slice(idx).toLowerCase() : "";
+}
+
+function normalizeFileName(file, fallbackPrefix = "file") {
+  let name = (file.name || "").trim();
+  let ext = getFileExt(name);
+  if (!ext || !ALLOWED_FILE_EXTS.has(ext)) {
+    const inferred = MIME_TO_EXT[(file.type || "").toLowerCase()];
+    if (inferred) {
+      const stamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
+      name = `${fallbackPrefix}-${stamp}${inferred}`;
+      ext = inferred;
+    }
+  }
+  if (name === file.name) return file;
+  return new File([file], name, { type: file.type || "application/octet-stream", lastModified: file.lastModified || Date.now() });
+}
+
+async function maybeCompressOversizedImage(file, maxBytes) {
+  if (!prefs.compress) return file;
+  if (!file.type.startsWith("image/") || file.type === "image/gif") return file;
+  if (file.size <= maxBytes) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const maxDim = 2560;
+    const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(1, Math.round(bitmap.width * scale));
+    const h = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    bitmap.close?.();
+    for (const q of [0.84, 0.7, 0.55]) {
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", q));
+      if (blob && blob.size <= maxBytes) {
+        const base = (file.name || "photo").replace(/\.[^.]+$/, "");
+        return new File([blob], `${base}.jpg`, { type: "image/jpeg", lastModified: Date.now() });
+      }
+    }
+  } catch {}
+  return file;
+}
+
+async function addPendingFiles(visitorId, fileList, fallbackPrefix = "attach") {
+  if (!visitorId) return;
+  const rawFiles = [...(fileList || [])];
+  if (!rawFiles.length) return;
+  const limits = state?.attachmentLimits || { maxFiles: 5, maxFileBytes: 10 * 1024 * 1024, maxTotalBytes: 20 * 1024 * 1024 };
+  const current = pendingAttachments.get(visitorId) || [];
+
+  for (const raw of rawFiles) {
+    if (current.length >= limits.maxFiles) {
+      toast(`每条回复最多 ${limits.maxFiles} 个附件`, "warn");
+      break;
+    }
+    let file = normalizeFileName(raw, fallbackPrefix);
+    const ext = getFileExt(file.name);
+    if (!ext || !ALLOWED_FILE_EXTS.has(ext)) {
+      toast(`不支持的文件类型：${file.name}`, "deny");
+      continue;
+    }
+    if (file.size > limits.maxFileBytes) {
+      const before = file.size;
+      file = await maybeCompressOversizedImage(file, limits.maxFileBytes);
+      if (file.size < before) {
+        toast(`已自动压缩大图：${fmtBytes(before)} → ${fmtBytes(file.size)}`, "ok");
+      }
+    }
+    if (file.size > limits.maxFileBytes) {
+      toast(`文件过大（单文件上限 ${fmtBytes(limits.maxFileBytes)}）：${file.name}`, "deny");
+      continue;
+    }
+    const usedBytes = current.reduce((sum, x) => sum + x.file.size, 0);
+    if (usedBytes + file.size > limits.maxTotalBytes) {
+      toast(`附件总大小不能超过 ${fmtBytes(limits.maxTotalBytes)}`, "deny");
+      continue;
+    }
+    const isImg = file.type.startsWith("image/") || ALLOWED_IMAGE_EXTS.has(getFileExt(file.name));
+    current.push({ file, previewUrl: isImg ? URL.createObjectURL(file) : "" });
+  }
+
+  pendingAttachments.set(visitorId, current);
+  renderPendingAttachments(visitorId);
+  renderQueue();
+}
+
+function clearPendingFiles(visitorId) {
+  for (const item of pendingAttachments.get(visitorId) || []) {
+    if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+  }
+  pendingAttachments.delete(visitorId);
+  if (visitorId === selectedVisitorId) renderPendingAttachments(visitorId);
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",", 2)[1] || "");
+    reader.onerror = () => reject(new Error("读取文件失败"));
+    reader.readAsDataURL(file);
+  });
+}
+
+function extractFilesFromClipboard(clipboardData) {
+  const files = [];
+  if (clipboardData?.files?.length) {
+    for (const f of clipboardData.files) files.push(f);
+  } else if (clipboardData?.items?.length) {
+    for (const item of clipboardData.items) {
+      if (item.kind === "file") {
+        const f = item.getAsFile();
+        if (f) files.push(f);
+      }
+    }
+  }
+  return files;
+}
+
+async function handlePasteButtonClick() {
+  const session = getSelectedSession();
+  if (!session) return;
+  if (!navigator.clipboard) {
+    toast("浏览器不支持按钮粘贴，请在输入框长按粘贴", "warn");
+    $("reply-ta").focus();
+    return;
+  }
+  try {
+    if (typeof navigator.clipboard.read === "function") {
+      const items = await navigator.clipboard.read();
+      const files = [];
+      let textFound = "";
+      for (const item of items) {
+        const imgType = item.types.find((t) => t.startsWith("image/"));
+        if (imgType) {
+          const blob = await item.getType(imgType);
+          const ext = MIME_TO_EXT[imgType] || ".png";
+          files.push(new File([blob], `paste-${Date.now()}${ext}`, { type: imgType }));
+        } else if (item.types.includes("text/plain") && !textFound) {
+          const blob = await item.getType("text/plain");
+          textFound = await blob.text();
+        }
+      }
+      if (files.length) {
+        await addPendingFiles(session.visitorId, files, "paste");
+        toast(`已从剪贴板粘贴 ${files.length} 张图片`, "ok");
+        return;
+      }
+      if (textFound) {
+        const ta = $("reply-ta");
+        ta.value = ta.value ? `${ta.value}${textFound}` : textFound;
+        drafts.set(session.visitorId, ta.value);
+        autoResizeTextarea(ta);
+        ta.focus();
+        toast("已粘贴剪贴板文字", "ok");
+        return;
+      }
+      toast("剪贴板里没有图片或文字", "warn");
+      return;
+    }
+    if (typeof navigator.clipboard.readText === "function") {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        const ta = $("reply-ta");
+        ta.value = ta.value ? `${ta.value}${text}` : text;
+        drafts.set(session.visitorId, ta.value);
+        autoResizeTextarea(ta);
+        ta.focus();
+        toast("已粘贴剪贴板文字", "ok");
+        return;
+      }
+    }
+    toast("请在输入框长按粘贴", "warn");
+  } catch {
+    toast("未获得剪贴板权限，请直接在输入框长按粘贴", "warn");
+    $("reply-ta").focus();
+  }
+}
+
+// ================= Actions =================
+async function submitComposer() {
+  const session = getSelectedSession();
+  const targetJob = getActiveTargetJob(session);
+  if (!session || !targetJob) return;
+  const ta = $("reply-ta");
+  const text = (ta.value || "").trim();
+  const hasFiles = (pendingAttachments.get(session.visitorId) || []).length > 0;
+  if (!text && !hasFiles) return;
+  if (!isOnline) {
+    toast("当前处于离线状态，联网后再发送", "deny");
+    return;
+  }
+
+  if (!hasFiles && isStatusSlashCommand(text)) {
+    ta.value = "";
+    drafts.delete(session.visitorId);
+    autoResizeTextarea(ta);
+    const special = parseLocalSpecialCommand(text);
+    if (special) {
+      await setPaused(special.paused);
+    } else {
+      const cmdTok = text.trim().split(/\s+/)[0].toLowerCase();
+      const noteRest = text.trim().slice(cmdTok.length).trim();
+      const matched = getOrderedStatuses().find((s) =>
+        s.command.toLowerCase() === cmdTok ||
+        (Array.isArray(s.aliases) && s.aliases.some((a) => a.toLowerCase() === cmdTok))
+      );
+      if (matched) {
+        await applySessionSign(session, matched, noteRest);
+      } else {
+        await sendStatusCommand({ command: text });
+      }
+    }
+    return;
+  }
+
+  await sendReply(session.visitorId, targetJob.id, text, true);
+}
+
+async function sendReply(visitorId, jobId, text, includePending = true) {
+  const clean = (text || "").trim();
+  const pending = includePending ? (pendingAttachments.get(visitorId) || []) : [];
+  if ((!clean && !pending.length) || sendingVisitors.has(visitorId)) return;
+  if (!isOnline) {
+    toast("当前离线，无法发送回复", "deny");
+    return;
+  }
+
+  sendingVisitors.add(visitorId);
+  updateComposerDisabledState();
+  renderChat(false);
+  try {
+    const attachments = [];
+    for (const item of pending) {
+      attachments.push({
+        name: item.file.name,
+        type: item.file.type,
+        size: item.file.size,
+        dataBase64: await fileToBase64(item.file),
+      });
+    }
+    await apiFetch("/api/operator/reply", {
+      method: "POST",
+      body: JSON.stringify({ id: jobId, visitorId, reply: clean, attachments }),
+    });
+    if (includePending) {
+      drafts.delete(visitorId);
+      if (selectedVisitorId === visitorId) {
+        $("reply-ta").value = "";
+        autoResizeTextarea($("reply-ta"));
+      }
+      clearPendingFiles(visitorId);
+    }
+    replyTargetByVisitor.delete(visitorId);
+    const label = state?.sessions?.find((s) => s.visitorId === visitorId)?.label || visitorId;
+    toast(`已回复 ${label}`, "ok");
+    await refreshState(false);
+  } catch (e) {
+    if (!e.isAuth) toast("回复失败：" + e.message, "deny");
+  } finally {
+    sendingVisitors.delete(visitorId);
+    updateComposerDisabledState();
+    renderChat(false);
+  }
+}
+
+async function setPaused(nextPaused, { silentToast = false } = {}) {
+  if (!isOnline) {
+    toast("当前离线，无法切换暂停状态", "deny");
+    return false;
+  }
+  try {
+    await apiFetch("/api/pause", {
+      method: "POST",
+      body: JSON.stringify({ paused: Boolean(nextPaused) }),
+    });
+    if (nextPaused) {
+      if (globalSign.key === "online") {
+        globalSign = { key: "paused", note: "", updatedAt: Date.now() };
+        saveGlobalSign();
+      }
+    } else {
+      globalSign = { key: "online", note: "", updatedAt: Date.now() };
+      saveGlobalSign();
+    }
+    if (!silentToast) {
+      toast(nextPaused ? "🌐 全局已暂停接单（影响所有访客）" : "⚡ 全局已恢复接单（所有访客可提问）", "ok");
+    }
+    await refreshState(false);
+    return true;
+  } catch (e) {
+    if (!e.isAuth) toast("操作失败：" + e.message, "deny");
+    return false;
+  }
+}
+
+// Global Sign Zone action: affects all visitors, syncs /api/operator/status-command and /api/pause
+async function applyGlobalSign(meta, explicitNote = null) {
+  if (!isOnline) {
+    toast("当前离线，无法切换全局标牌", "deny");
+    return;
+  }
+  const rawNote = explicitNote !== null ? explicitNote : ($("global-note-input")?.value || "").trim();
+  const noteClean = rawNote.slice(0, 100);
+  const cmdNote = noteClean ? `[全局] ${noteClean}` : "[全局标牌]";
+
+  try {
+    if (meta.key === "online") {
+      globalSign = { key: "online", note: "", updatedAt: Date.now() };
+      saveGlobalSign();
+      if ($("global-note-input")) $("global-note-input").value = "";
+      await apiFetch("/api/operator/status-command", {
+        method: "POST",
+        body: JSON.stringify({ status: "online", command: "/回来干活", note: noteClean }),
+      });
+      await apiFetch("/api/pause", {
+        method: "POST",
+        body: JSON.stringify({ paused: false }),
+      });
+      toast("🌐 全局标牌：⚡ 回来干活 — 已恢复所有访客接单", "ok");
+      await refreshState(false);
+      return;
+    }
+
+    globalSign = { key: meta.key, note: noteClean, updatedAt: Date.now() };
+    saveGlobalSign();
+    renderAll();
+
+    // 1) Trigger existing status-command flow if supported
+    let cmdRes = null;
+    try {
+      cmdRes = await apiFetch("/api/operator/status-command", {
+        method: "POST",
+        body: JSON.stringify({ status: meta.key, command: meta.command, note: cmdNote }),
+      });
+    } catch {}
+
+    // 2) Sync server pause state so all visitors are paused immediately when enabled
+    if (prefs.globalAutoPause) {
+      await apiFetch("/api/pause", {
+        method: "POST",
+        body: JSON.stringify({ paused: true }),
+      });
+      toast(`🌐 全局标牌已切换为 ${meta.emoji} ${meta.labelZh}（已同步服务端暂停 · 影响所有访客）`, "warn");
+    } else if (cmdRes?.mode === "pending_permission") {
+      toast(`🌐 全局标牌 ${meta.emoji} ${meta.command} 已发起审批申请`, "warn");
+    } else {
+      toast(`🌐 全局标牌已切换为 ${meta.emoji} ${meta.labelZh}`, "ok");
+    }
+    await refreshState(false);
+  } catch (e) {
+    if (!e.isAuth) toast("全局标牌切换失败：" + e.message, "deny");
+  }
+}
+
+async function toggleGlobalMasterSwitch() {
+  if (!state) return;
+  if (!isOnline) {
+    toast("当前离线，无法切换全局开关", "deny");
+    return;
+  }
+  if (state.paused) {
+    // Turn OFF global pause -> resume all visitors
+    await applyGlobalSign(getStatusMetaByKey("online"), "");
+    return;
+  }
+  // Turn ON global pause
+  if (globalSign.key && globalSign.key !== "online" && globalSign.key !== "paused") {
+    const meta = getStatusMetaByKey(globalSign.key);
+    const prevAuto = prefs.globalAutoPause;
+    prefs.globalAutoPause = true;
+    await applyGlobalSign(meta, globalSign.note || "");
+    prefs.globalAutoPause = prevAuto;
+  } else {
+    await setPaused(true);
+  }
+}
+
+// Per-Session Sign Zone action: preserves existing single-session status-command flow without changing global switch
+async function applySessionSign(session, meta, explicitNote = null) {
+  if (!session) return;
+  if (!isOnline) {
+    toast("当前离线，无法切换会话标牌", "deny");
+    return;
+  }
+  const rawNote = explicitNote !== null ? explicitNote : ($("ssz-note-input")?.value || "").trim();
+  const noteClean = rawNote.slice(0, 80);
+
+  if (meta.key === "online") {
+    sessionSigns.delete(session.visitorId);
+    sessionMuted.delete(session.visitorId);
+    saveSessionSigns();
+    saveSessionMuted();
+    if ($("ssz-note-input")) $("ssz-note-input").value = "";
+    if (!state?.paused) {
+      await sendStatusCommand({ status: "online", command: "/回来干活", note: noteClean });
+    } else {
+      toast(`💬 已清除 ${session.label} 的会话标牌（全局仍处于暂停，全员恢复请关闭全局开关）`, "ok");
+      renderAll();
+    }
+    return;
+  }
+
+  const wasGloballyPaused = Boolean(state?.paused);
+  sessionSigns.set(session.visitorId, {
+    key: meta.key,
+    emoji: meta.emoji,
+    labelZh: meta.labelZh,
+    activeLabelZh: meta.activeLabelZh || meta.labelZh,
+    command: meta.command,
+    note: noteClean,
+    updatedAt: Date.now(),
+  });
+  saveSessionSigns();
+  renderAll();
+
+  const scopedNote = `[会话 ${session.label}]${noteClean ? " " + noteClean : ""}`.slice(0, 120);
+  try {
+    const res = await apiFetch("/api/operator/status-command", {
+      method: "POST",
+      body: JSON.stringify({ status: meta.key, command: meta.command, note: scopedNote }),
+    });
+    // Preserve global pause state if server auto_allowed cleared paused flag
+    if (wasGloballyPaused && res && res.paused === false) {
+      await apiFetch("/api/pause", {
+        method: "POST",
+        body: JSON.stringify({ paused: true }),
+      });
+    }
+    if (res.mode === "pending_permission") {
+      toast(`💬 [${session.label}] 会话标牌 ${meta.emoji} ${meta.command} 已发起申请，等待审批`, "warn");
+    } else if (res.mode === "auto_allowed") {
+      toast(`💬 [${session.label}] 会话标牌 ${meta.emoji} ${meta.command} 已按「始终允许」生效`, "ok");
+    } else {
+      toast(`💬 [${session.label}] 会话标牌已设为 ${meta.emoji} ${meta.labelZh}`, "ok");
+    }
+    await refreshState(false);
+  } catch (e) {
+    if (!e.isAuth) toast("会话标牌发送失败：" + e.message, "deny");
+    renderAll();
+  }
+}
+
+function clearSessionSign(visitorId) {
+  sessionSigns.delete(visitorId);
+  sessionMuted.delete(visitorId);
+  saveSessionSigns();
+  saveSessionMuted();
+  toast("已清除该会话的单独标牌（恢复跟随全局）", "ok");
+  renderAll();
+}
+
+function toggleSessionMute(visitorId) {
+  if (sessionMuted.has(visitorId)) {
+    sessionMuted.delete(visitorId);
+    toast("🔔 已恢复该会话的新问题强提醒", "ok");
+  } else {
+    sessionMuted.add(visitorId);
+    toast("🔕 已暂缓该会话的全屏强提醒（仅影响此会话）", "warn");
+  }
+  saveSessionMuted();
+  renderAll();
+}
+
+async function sendSessionSignNotice(session) {
+  if (!session) return;
+  const sSign = sessionSigns.get(session.visitorId);
+  const targetJob = getActiveTargetJob(session);
+  if (!sSign || !targetJob) return;
+  const baseText = SESSION_SIGN_NOTICE_TEXT[sSign.key] || `${sSign.emoji} 当前状态：${sSign.activeLabelZh || sSign.labelZh}，稍后回复你！`;
+  const note = (sSign.note || $("ssz-note-input")?.value || "").trim();
+  const fullText = note ? `${baseText}（${note}）` : baseText;
+  await sendReply(session.visitorId, targetJob.id, fullText, false);
+}
+
+async function sendStatusCommand({ status, command, note }) {
+  if (!isOnline) {
+    toast("当前离线，无法发送状态指令", "deny");
+    return;
+  }
+  const special = parseLocalSpecialCommand(command);
+  if (special) {
+    return setPaused(special.paused);
+  }
+  try {
+    const res = await apiFetch("/api/operator/status-command", {
+      method: "POST",
+      body: JSON.stringify({ status, command, note }),
+    });
+    if (res.mode === "pending_permission") {
+      toast(`已发起申请：${res.pendingPermission.command}，等待提问方审批`, "warn");
+    } else if (res.mode === "auto_allowed") {
+      toast(`⚡ 已按「始终允许」直接生效：${res.event.command}`, "ok");
+    } else if (res.mode === "applied") {
+      toast(`⚡ 状态已切换：${res.event.command}`, "ok");
+    }
+    await refreshState(false);
+  } catch (e) {
+    if (!e.isAuth) toast("指令发送失败：" + e.message, "deny");
+  }
+}
+
+async function cancelPendingPermission() {
+  try {
+    await apiFetch("/api/operator/permission/cancel", { method: "POST", body: "{}" });
+    toast("已撤回当前权限申请");
+    await refreshState(false);
+  } catch (e) {
+    if (!e.isAuth) toast("撤回失败：" + e.message, "deny");
+  }
+}
+
+async function clearAlwaysAllow(statusKey) {
+  try {
+    await apiFetch("/api/operator/always-allow/clear", {
+      method: "POST",
+      body: JSON.stringify(statusKey ? { status: statusKey } : {}),
+    });
+    toast(statusKey ? `已清除 ${statusKey} 的始终允许` : "已清空所有始终允许规则");
+    await refreshState(false);
+  } catch (e) {
+    if (!e.isAuth) toast("清除失败：" + e.message, "deny");
+  }
+}
+
+function autoResizeTextarea(ta) {
+  ta.style.height = "auto";
+  ta.style.height = Math.min(140, Math.max(44, ta.scrollHeight)) + "px";
+}
+
+function openLightbox(url, name) {
+  $("lightbox-img").src = url;
+  $("lightbox-img").alt = name || "image";
+  $("lightbox-open").href = url;
+  $("lightbox").classList.remove("hidden");
+}
+
+function closeLightbox() {
+  $("lightbox").classList.add("hidden");
+  $("lightbox-img").src = "";
+}
+
+// ================= Live 1s Timers =================
+setInterval(() => {
+  if (!state?.sessions) return;
+  const byVid = new Map(state.sessions.map((s) => [s.visitorId, s]));
+  document.querySelectorAll("[data-visitor-timer]").forEach((el) => {
+    const s = byVid.get(el.dataset.visitorTimer);
+    if (!s || s.status !== "waiting" || !s.oldestWaitingAt) return;
+    const dur = fmtDuration(Date.now() - s.oldestWaitingAt);
+    if (el.dataset.mode === "long") {
+      el.textContent = `思考 ${dur}`;
+    } else {
+      const draftHint = (drafts.get(s.visitorId) || "").trim() ? " · [草稿]" : "";
+      const fc = (pendingAttachments.get(s.visitorId) || []).length;
+      const attachHint = fc ? ` · [📎${fc}]` : "";
+      el.textContent = `等待 ${dur}${draftHint}${attachHint}`;
+    }
+  });
+  if (state.pendingPermission) {
+    const p = state.pendingPermission;
+    const waitS = Math.max(0, Math.round((Date.now() - p.requestedAt) / 1000));
+    $("perm-banner-text").textContent = `⏳ 申请中：${p.emoji || ""} ${p.command} · 等待提问方审批 (${waitS}s)`;
+  }
+  if (incomingAlertItems.length && !$("incoming-overlay").classList.contains("hidden")) {
+    updateIncomingElapsedText();
+  }
+}, 1000);
+
+// ================= Event Bindings =================
+$("toggle-token-vis").onclick = () => {
+  const inp = $("token-input");
+  inp.type = inp.type === "password" ? "text" : "password";
+};
+
+$("auth-test-api").onclick = async () => {
+  setAuthStatus("正在测试服务连接…", "muted");
+  try {
+    const info = await testApiConnection($("auth-api-input").value);
+    setAuthStatus(`✅ 连接成功：${info.statusEmoji || ""} ${info.statusLabelZh || info.status}（当前待答 ${info.queue ?? 0}）`, "ok");
+  } catch (e) {
+    setAuthStatus("❌ 连接失败：" + e.message, "err");
+  }
+};
+
+$("auth-reset-api").onclick = () => {
+  $("auth-api-input").value = "";
+  setApiBase("");
+  setAuthStatus("已恢复为默认同源 API 基址", "muted");
+};
+
+$("auth-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const val = $("token-input").value.trim();
+  if (!val) {
+    setAuthStatus("请输入 OPERATOR_TOKEN", "err");
+    return;
+  }
+  let nextBase = "";
+  try {
+    nextBase = normalizeApiBase($("auth-api-input").value);
+  } catch (err) {
+    setAuthStatus(err.message, "err");
+    return;
+  }
+  setApiBase(nextBase);
+  setAuthStatus("正在验证令牌并连接…", "muted");
+  $("auth-submit").disabled = true;
+  token = val;
+  try {
+    await refreshState(true);
+    localStorage.setItem(STORAGE.TOKEN, token);
+    startPolling();
+  } catch {
+    // status already rendered
+  } finally {
+    $("auth-submit").disabled = false;
+  }
+});
+
+// Header actions
+$("hdr-status-btn").onclick = () => {
+  activeTab = "status";
+  mobileInChat = false;
+  updateLayoutVisibility();
+};
+$("hdr-sound-btn").onclick = () => {
+  ensureAudioContext();
+  prefs.sound = !prefs.sound;
+  savePrefs();
+  renderHeader();
+  renderSettingsPane();
+  if (prefs.sound) {
+    playBeep(760, 0.1);
+    toast("🔔 已开启新问题铃声提醒", "ok");
+  } else {
+    toast("🔕 已静音新问题铃声");
+  }
+};
+$("hdr-pause-btn").onclick = () => toggleGlobalMasterSwitch();
+$("hdr-refresh-btn").onclick = () => refreshState(false, true);
+$("banner-resume-btn").onclick = () => applyGlobalSign(getStatusMetaByKey("online"), "");
+$("banner-enable-notif-btn").onclick = () => requestNotificationPermission();
+$("banner-dismiss-notif-btn").onclick = () => {
+  notifPromptDismissed = true;
+  renderBanners();
+};
+$("offline-retry-btn").onclick = () => {
+  isOnline = navigator.onLine !== false;
+  refreshState(false, true);
+};
+$("offline-settings-btn").onclick = () => {
+  activeTab = "settings";
+  mobileInChat = false;
+  updateLayoutVisibility();
+};
+
+// Queue Global Sign Bar bindings
+$("qgb-master-switch").onclick = () => toggleGlobalMasterSwitch();
+$("qgb-expand-btn").onclick = () => {
+  queueGlobalExpanded = !queueGlobalExpanded;
+  renderQueueGlobalBar();
+};
+
+// Chat Per-Session Sign Zone bindings
+$("ssz-global-ref").onclick = () => {
+  activeTab = "status";
+  mobileInChat = false;
+  updateLayoutVisibility();
+};
+$("ssz-toggle-drawer").onclick = () => {
+  sessionDrawerOpen = !sessionDrawerOpen;
+  renderSessionSignZone(getSelectedSession());
+};
+$("ssz-notify-visitor-btn").onclick = () => sendSessionSignNotice(getSelectedSession());
+$("ssz-mute-btn").onclick = () => {
+  const s = getSelectedSession();
+  if (s) toggleSessionMute(s.visitorId);
+};
+$("ssz-clear-btn").onclick = () => {
+  const s = getSelectedSession();
+  if (s) clearSessionSign(s.visitorId);
+};
+
+// Fullscreen Incoming Alert Overlay bindings
+$("incoming-card").onclick = () => {
+  const primary = incomingAlertItems[0];
+  enterIncomingSession(primary?.visitorId || "");
+};
+$("incoming-enter-btn").onclick = () => {
+  const primary = incomingAlertItems[0];
+  enterIncomingSession(primary?.visitorId || "");
+};
+$("incoming-mute-btn").onclick = () => muteIncomingAlert();
+$("incoming-dismiss-btn").onclick = () => dismissIncomingOverlay();
+
+// Bottom nav
+document.querySelectorAll(".nav-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    activeTab = btn.dataset.tab;
+    mobileInChat = false;
+    updateLayoutVisibility();
+  });
+});
+
+// Queue filters & search
+document.querySelectorAll(".seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    filterMode = btn.dataset.filter;
+    renderQueue();
+  });
+});
+$("queue-search").addEventListener("input", (e) => {
+  searchQuery = e.target.value || "";
+  renderQueue();
+});
+
+// Chat navigation & composer
+$("chat-back-btn").onclick = () => closeMobileChat(false);
+window.addEventListener("popstate", () => {
+  if (mobileInChat && !isDesktopWide()) {
+    closeMobileChat(true);
+  }
+});
+window.addEventListener("resize", () => updateLayoutVisibility());
+
+const replyTa = $("reply-ta");
+replyTa.addEventListener("input", () => {
+  if (selectedVisitorId) drafts.set(selectedVisitorId, replyTa.value);
+  autoResizeTextarea(replyTa);
+});
+replyTa.addEventListener("paste", (e) => {
+  const files = extractFilesFromClipboard(e.clipboardData);
+  if (files.length && selectedVisitorId) {
+    e.preventDefault();
+    addPendingFiles(selectedVisitorId, files, "paste");
+    toast(`已粘贴 ${files.length} 个附件`, "ok");
+  }
+});
+document.addEventListener("paste", (e) => {
+  if (e.target === replyTa) return;
+  if (!$("auth-gate").classList.contains("hidden")) return;
+  if ($("chat-composer").classList.contains("hidden") || !selectedVisitorId) return;
+  const files = extractFilesFromClipboard(e.clipboardData);
+  if (files.length) {
+    e.preventDefault();
+    addPendingFiles(selectedVisitorId, files, "paste");
+    toast(`已粘贴 ${files.length} 个附件`, "ok");
+  }
+});
+replyTa.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    e.preventDefault();
+    submitComposer();
+  }
+});
+
+const composerEl = $("chat-composer");
+composerEl.addEventListener("dragover", (e) => { e.preventDefault(); composerEl.classList.add("drag-over"); });
+composerEl.addEventListener("dragleave", () => composerEl.classList.remove("drag-over"));
+composerEl.addEventListener("drop", (e) => {
+  e.preventDefault();
+  composerEl.classList.remove("drag-over");
+  if (selectedVisitorId && e.dataTransfer?.files?.length) {
+    addPendingFiles(selectedVisitorId, e.dataTransfer.files, "drop");
+  }
+});
+
+$("send-btn").onclick = () => submitComposer();
+$("camera-btn").onclick = () => $("camera-input").click();
+$("file-btn").onclick = () => $("file-input").click();
+$("paste-btn").onclick = () => handlePasteButtonClick();
+$("camera-input").onchange = () => {
+  if (selectedVisitorId && $("camera-input").files?.length) {
+    addPendingFiles(selectedVisitorId, $("camera-input").files, "photo");
+  }
+  $("camera-input").value = "";
+};
+$("file-input").onchange = () => {
+  if (selectedVisitorId && $("file-input").files?.length) {
+    addPendingFiles(selectedVisitorId, $("file-input").files, "file");
+  }
+  $("file-input").value = "";
+};
+$("clear-pending-btn").onclick = () => {
+  if (selectedVisitorId) {
+    clearPendingFiles(selectedVisitorId);
+    renderQueue();
+  }
+};
+
+// Status tab bindings (Global Sign Zone + Direct Slash Command)
+$("global-master-switch").onclick = () => toggleGlobalMasterSwitch();
+$("pref-global-pause").onclick = () => {
+  prefs.globalAutoPause = !prefs.globalAutoPause;
+  savePrefs();
+  renderStatusPane();
+  toast(prefs.globalAutoPause ? "选全局离开标牌时将同步暂停接单 (/api/pause)" : "已取消自动同步暂停（仅发送标牌指令）");
+};
+$("status-back-online").onclick = () => applyGlobalSign(getStatusMetaByKey("online"), "");
+$("clear-all-always").onclick = () => clearAlwaysAllow("");
+$("status-cmd-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const val = $("status-cmd-input").value.trim();
+  if (!val) return;
+  $("status-cmd-input").value = "";
+  await sendStatusCommand({ command: val });
+});
+
+// Settings tab bindings
+$("settings-save-api").onclick = async () => {
+  const msgEl = $("settings-api-msg");
+  try {
+    const next = normalizeApiBase($("settings-api-input").value);
+    setApiBase(next);
+    msgEl.className = "auth-status muted";
+    msgEl.textContent = "已保存，正在重新同步…";
+    await refreshState(false, true);
+    msgEl.className = "auth-status ok";
+    msgEl.textContent = next ? `✅ 已切换到 ${next}` : "✅ 已切换为同源 API";
+  } catch (e) {
+    msgEl.className = "auth-status err";
+    msgEl.textContent = "❌ " + e.message;
+  }
+};
+$("settings-test-api").onclick = async () => {
+  const msgEl = $("settings-api-msg");
+  msgEl.className = "auth-status muted";
+  msgEl.textContent = "正在测试连接…";
+  try {
+    const info = await testApiConnection($("settings-api-input").value);
+    msgEl.className = "auth-status ok";
+    msgEl.textContent = `✅ 连接正常：${info.statusEmoji || ""} ${info.statusLabelZh || info.status}（待答 ${info.queue ?? 0}）`;
+  } catch (e) {
+    msgEl.className = "auth-status err";
+    msgEl.textContent = "❌ 连接失败：" + e.message;
+  }
+};
+$("settings-reset-api").onclick = async () => {
+  $("settings-api-input").value = "";
+  setApiBase("");
+  $("settings-api-msg").className = "auth-status ok";
+  $("settings-api-msg").textContent = "已恢复默认同源，正在同步…";
+  await refreshState(false, true);
+};
+
+$("pref-fullscreen").onclick = () => {
+  prefs.fullscreenAlert = !prefs.fullscreenAlert;
+  savePrefs();
+  renderSettingsPane();
+};
+$("pref-sound").onclick = () => {
+  ensureAudioContext();
+  prefs.sound = !prefs.sound;
+  savePrefs();
+  renderHeader();
+  renderSettingsPane();
+  if (prefs.sound) playBeep(720, 0.1);
+};
+$("pref-vibrate").onclick = () => {
+  prefs.vibrate = !prefs.vibrate;
+  savePrefs();
+  renderSettingsPane();
+  if (prefs.vibrate) vibrateAlert([120, 60, 120]);
+};
+$("pref-repeat").onclick = () => {
+  prefs.repeatAlert = !prefs.repeatAlert;
+  savePrefs();
+  renderSettingsPane();
+};
+$("pref-compress").onclick = () => {
+  prefs.compress = !prefs.compress;
+  savePrefs();
+  renderSettingsPane();
+};
+$("pref-notif-btn").onclick = async () => {
+  if (!("Notification" in window)) return;
+  if (Notification.permission === "granted") {
+    prefs.systemNotif = !prefs.systemNotif;
+    savePrefs();
+    renderSettingsPane();
+    toast(prefs.systemNotif ? "已开启 PWA 系统通知推送" : "已暂时关闭系统通知推送");
+    return;
+  }
+  await requestNotificationPermission();
+};
+$("test-ringtone-btn").onclick = () => {
+  ensureAudioContext();
+  playRingtone(true);
+  vibrateAlert([220, 100, 220], true);
+  toast("🔊 正在播放 WebAudio 铃声 + 震动测试");
+};
+$("test-fullscreen-btn").onclick = () => {
+  ensureAudioContext();
+  openIncomingOverlay([{
+    id: "test-alert-" + Date.now(),
+    visitorId: "demo_visitor",
+    visitorLabel: "访客 #测试",
+    source: "web",
+    question: "老板你好！这是一条全屏强提醒弹窗测试，点击卡片或下方按钮即可进入会话并停止响铃震动。",
+    createdAt: Date.now(),
+    _isTest: true,
+  }], { testMode: true, forceMedia: true });
+};
+$("test-notif-btn").onclick = async () => {
+  if (!("Notification" in window)) {
+    toast("当前浏览器不支持 Notification API", "warn");
+    return;
+  }
+  if (Notification.permission === "default") {
+    const p = await requestNotificationPermission();
+    if (p !== "granted") return;
+  } else if (Notification.permission === "denied") {
+    toast("系统通知已被浏览器拒绝，请在站点设置中手动开启", "deny");
+    return;
+  }
+  const ok = await sendSystemNotification(
+    "100T 回复台 · 强提醒测试",
+    "这是一条 PWA 系统通知测试，点击可回到回复台。",
+    { tag: "cb100t-test-notif" },
+    true
+  );
+  toast(ok ? "✅ 已发送系统通知，请留意顶部通知栏" : "系统通知发送受限（请检查系统勿扰/通知设置）", ok ? "ok" : "warn");
+};
+
+$("logout-btn").onclick = () => {
+  stopPolling();
+  dismissIncomingOverlay();
+  token = "";
+  state = null;
+  initializedData = false;
+  selectedVisitorId = null;
+  mobileInChat = false;
+  localStorage.removeItem(STORAGE.TOKEN);
+  localStorage.removeItem(STORAGE.CACHED_STATE);
+  updateAppBadge(0);
+  $("token-input").value = "";
+  setAuthStatus("已退出登录，本地令牌与缓存已清除。", "muted");
+  $("auth-gate").classList.remove("hidden");
+  $("token-input").focus();
+};
+
+// Lightbox
+$("lightbox-close").onclick = closeLightbox;
+$("lightbox").addEventListener("click", (e) => {
+  if (e.target === $("lightbox")) closeLightbox();
+});
+
+// Online / Offline & Visibility
+window.addEventListener("online", () => {
+  isOnline = true;
+  connectionError = "";
+  renderConnectivity();
+  toast("✅ 网络已恢复，正在同步…", "ok");
+  if (token) refreshState(false);
+});
+window.addEventListener("offline", () => {
+  isOnline = false;
+  renderConnectivity();
+  toast("📡 网络已断开，进入离线提示模式", "warn");
+});
+document.addEventListener("visibilitychange", () => {
+  if (token && pollingActive) {
+    if (document.visibilityState === "visible" && isOnline) {
+      if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
+      refreshState(false).finally(() => scheduleNextPoll());
+    } else {
+      // Reschedule at background cadence (3s) so polling keeps running while app stays alive
+      scheduleNextPoll();
+    }
+  }
+});
+
+// ================= PWA Install & Service Worker =================
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  $("pwa-install-btn").classList.remove("hidden");
+  renderSettingsPane();
+});
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  $("pwa-install-btn").classList.add("hidden");
+  toast("🎉 已安装到手机桌面", "ok");
+  renderSettingsPane();
+});
+$("pwa-install-btn").onclick = async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice.catch(() => {});
+  deferredInstallPrompt = null;
+  $("pwa-install-btn").classList.add("hidden");
+  renderSettingsPane();
+};
+
+$("sw-update-btn").onclick = () => {
+  if (waitingSw) {
+    waitingSw.postMessage({ type: "SKIP_WAITING" });
+  }
+};
+
+async function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) {
+    $("sw-status-text").textContent = "当前浏览器不支持 Service Worker";
+    return;
+  }
+  navigator.serviceWorker.addEventListener("message", (event) => {
+    const data = event.data || {};
+    if (data.type === "OPEN_VISITOR" && data.visitorId) {
+      if (state?.sessions?.some((s) => s.visitorId === data.visitorId)) {
+        enterIncomingSession(data.visitorId);
+      } else {
+        pendingOpenVisitorId = data.visitorId;
+        refreshState(false);
+      }
+    }
+  });
+  try {
+    const reg = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+    swRegistration = reg;
+    $("sw-status-text").textContent = reg.active ? "已激活（支持离线外壳与通知点击直达）" : "已注册，安装中…";
+    if (reg.waiting) {
+      waitingSw = reg.waiting;
+      $("sw-update-btn").classList.remove("hidden");
+      $("sw-status-text").textContent = "发现新版本，点击右侧更新";
+    }
+    reg.addEventListener("updatefound", () => {
+      const nw = reg.installing;
+      if (!nw) return;
+      nw.addEventListener("statechange", () => {
+        if (nw.state === "installed" && navigator.serviceWorker.controller) {
+          waitingSw = nw;
+          $("sw-update-btn").classList.remove("hidden");
+          $("sw-status-text").textContent = "新版本已就绪，点击右侧更新";
+          toast("发现新版本，可在「设置」中点击更新", "ok");
+        } else if (nw.state === "activated") {
+          $("sw-status-text").textContent = "已激活（支持离线外壳与通知点击直达）";
+        }
+      });
+    });
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      location.reload();
+    });
+  } catch (e) {
+    $("sw-status-text").textContent = "注册失败：" + (e?.message || "需 HTTPS 或 localhost");
+  }
+}
+
+// ================= Boot =================
+(async function boot() {
+  // Restore API base URL
+  try {
+    apiBase = normalizeApiBase(localStorage.getItem(STORAGE.API_BASE) || "");
+  } catch {
+    apiBase = "";
+  }
+
+  // Parse URL params (?token=..., ?api=..., ?filter=waiting|all|done, ?visitor=...)
+  const params = new URLSearchParams(location.search);
+  let urlDirty = false;
+
+  const urlApi = params.get("api");
+  if (urlApi !== null) {
+    try {
+      setApiBase(normalizeApiBase(urlApi));
+    } catch {}
+    params.delete("api");
+    urlDirty = true;
+  }
+
+  const urlFilter = params.get("filter");
+  if (urlFilter && ["all", "waiting", "done"].includes(urlFilter)) {
+    filterMode = urlFilter;
+  }
+
+  const urlVisitor = params.get("visitor");
+  if (urlVisitor) {
+    pendingOpenVisitorId = urlVisitor.trim();
+    params.delete("visitor");
+    urlDirty = true;
+  }
+
+  const urlToken = params.get("token");
+  if (urlToken) {
+    token = urlToken.trim();
+    localStorage.setItem(STORAGE.TOKEN, token);
+    params.delete("token");
+    urlDirty = true;
+  } else {
+    token = (localStorage.getItem(STORAGE.TOKEN) || "").trim();
+  }
+
+  if (urlDirty) {
+    const cleanUrl = location.pathname + (params.toString() ? "?" + params.toString() : "") + location.hash;
+    history.replaceState(null, "", cleanUrl);
+  }
+
+  syncApiBaseInputs();
+  renderHeader();
+  renderConnectivity();
+  renderSettingsPane();
+  registerServiceWorker();
+
+  if (token) {
+    try {
+      await refreshState(true, false, true);
+      startPolling();
+      return;
+    } catch {}
+  }
+
+  $("auth-gate").classList.remove("hidden");
+  $("token-input").focus();
+})();
+</script>
+</body>
+</html>

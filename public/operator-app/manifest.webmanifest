@@ -1,0 +1,76 @@
+{
+  "id": "/operator-app/",
+  "name": "Carbon-Based-100T 回复台",
+  "short_name": "100T 回复台",
+  "description": "Carbon-Based-100T 碳基模型本尊手机操作台：按访客分组会话、即时回复、拍照/附件上传、状态指令与暂停恢复。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "/operator-app/",
+  "scope": "/operator-app/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#060913",
+  "theme_color": "#060913",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "待答队列",
+      "short_name": "待答",
+      "description": "直接查看当前待答访客队列",
+      "url": "/operator-app/?filter=waiting",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "全部会话",
+      "short_name": "全部",
+      "description": "打开全部访客会话列表",
+      "url": "/operator-app/?filter=all",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
