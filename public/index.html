@@ -2,65 +2,698 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carbon-Based-100T™ — the model is a human</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}
-body{margin:0;font-family:ui-sans-serif,system-ui;background:radial-gradient(1000px 500px at 50% -10%,#1d2b53,#070a14);color:#e8ecf8;min-height:100vh}
-main{max-width:760px;margin:0 auto;padding:56px 20px}
-.badge{display:inline-block;border:1px solid #3b4a7a;border-radius:999px;padding:4px 12px;font-size:12px;letter-spacing:.14em;color:#9fb4ff}
-h1{font-size:52px;line-height:1.05;margin:18px 0 8px;background:linear-gradient(90deg,#fff,#8fb7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{color:#aab6d8;font-size:18px;margin:0 0 8px}
+:root{
+  color-scheme:dark;
+  --bg-top:#1d2b53;
+  --bg-bot:#070a14;
+  --panel:rgba(13,20,40,.84);
+  --panel-solid:#0d1428;
+  --border:#2a375e;
+  --border-hi:#4761a8;
+  --text:#e8ecf8;
+  --muted:#aab6d8;
+  --dim:#6c7da9;
+  --accent:#3b6cff;
+  --accent2:#7a4bff;
+  --ok:#34d399;
+  --warn:#fbbf24;
+  --sleep:#a78bfa;
+  --danger:#f87171;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(1000px 500px at 50% -10%,var(--bg-top),var(--bg-bot));
+  color:var(--text);
+  min-height:100vh;
+}
+main{max-width:780px;margin:0 auto;padding:48px 20px 64px}
+.top-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid #3b4a7a;border-radius:999px;padding:5px 13px;
+  font-size:12px;letter-spacing:.14em;color:#9fb4ff;background:rgba(13,20,40,.65)
+}
+.live-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid var(--border);border-radius:999px;padding:5px 12px;
+  font-size:12px;color:#dbe4ff;background:rgba(10,16,34,.8);
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);flex:0 0 auto}
+.dot.away{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+.dot.sleep{background:var(--sleep);box-shadow:0 0 10px var(--sleep)}
+.dot.paused{background:var(--danger);box-shadow:0 0 10px var(--danger)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.88)}}
+.dot.pulse{animation:pulse 1.8s ease-in-out infinite}
+
+h1{
+  font-size:clamp(38px,7vw,54px);line-height:1.05;margin:18px 0 8px;
+  background:linear-gradient(90deg,#fff,#8fb7ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent
+}
+.sub{color:var(--muted);font-size:18px;margin:0 0 8px}
 .specs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
-.specs span{border:1px solid #2a375e;background:#0d1428;border-radius:8px;padding:6px 10px;font-size:13px;color:#c4d2f5}
-.card{border:1px solid #2a375e;background:rgba(13,20,40,.8);border-radius:16px;padding:20px;margin-top:20px}
-textarea{width:100%;background:#070c1c;border:1px solid #2a375e;border-radius:10px;color:#fff;padding:12px;font-size:16px;resize:vertical}
-button{margin-top:12px;background:linear-gradient(90deg,#3b6cff,#7a4bff);border:0;color:#fff;padding:12px 22px;border-radius:10px;font-size:16px;cursor:pointer}
-button:disabled{opacity:.5}
-#status{color:#9fb4ff;font-size:14px;margin-top:12px;min-height:20px}
-.reply{white-space:pre-wrap;font-size:18px;line-height:1.6}
-.en{color:#aab6d8;border-top:1px dashed #2a375e;margin-top:14px;padding-top:14px}
-code{background:#070c1c;padding:2px 6px;border-radius:6px;font-size:13px}
-footer{color:#5f6f9e;font-size:13px;margin-top:36px;line-height:1.7}
+.specs span{
+  border:1px solid var(--border);background:var(--panel-solid);
+  border-radius:8px;padding:6px 10px;font-size:13px;color:#c4d2f5
+}
+
+.status-banner{
+  border:1px solid var(--border);
+  background:linear-gradient(135deg,rgba(16,25,52,.92),rgba(10,15,32,.9));
+  border-radius:14px;padding:14px 16px;margin-top:18px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+  transition:border-color .25s ease,box-shadow .25s ease;
+}
+.status-banner.state-away{border-color:rgba(251,191,36,.5);box-shadow:0 0 24px rgba(251,191,36,.08)}
+.status-banner.state-sleep{border-color:rgba(167,139,250,.5);box-shadow:0 0 24px rgba(167,139,250,.1)}
+.status-banner.state-paused{border-color:rgba(248,113,113,.5)}
+.status-main{display:flex;align-items:center;gap:12px;min-width:0}
+.status-emoji{font-size:22px;line-height:1}
+.status-title{font-size:15px;font-weight:600;color:#fff}
+.status-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.status-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.meta-chip{
+  font-family:var(--mono);
+  font-size:12px;color:#b8c7ef;background:#070c1c;
+  border:1px solid var(--border);border-radius:8px;padding:4px 9px;
+}
+.always-row{
+  width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  padding-top:10px;border-top:1px dashed rgba(42,55,94,.7);font-size:12px;color:var(--muted);
+}
+.always-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(122,75,255,.15);border:1px solid rgba(122,75,255,.45);
+  color:#d9ccff;border-radius:999px;padding:2px 9px;font-size:12px;
+}
+.always-chip button{
+  margin:0;padding:0 2px;background:none;border:0;color:#d9ccff;
+  font-size:14px;line-height:1;cursor:pointer;
+}
+.always-chip button:hover{color:#fff}
+
+.card{
+  border:1px solid var(--border);background:var(--panel);
+  border-radius:16px;padding:20px;margin-top:18px;
+  backdrop-filter:blur(8px);
+}
+.session-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:12px;font-family:var(--mono);font-size:12px;color:var(--dim);
+}
+.ghost-btn{
+  background:rgba(15,24,51,.8);border:1px solid var(--border);color:#a9bce8;
+  border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;
+}
+.ghost-btn:hover{border-color:#5372c7;color:#fff}
+
+.thread{
+  display:flex;flex-direction:column;gap:12px;margin-bottom:14px;
+  max-height:420px;overflow-y:auto;padding-right:2px;
+}
+.thread:empty{display:none;margin-bottom:0}
+.turn{
+  border:1px solid #24335e;background:#070d1f;border-radius:12px;padding:13px 15px;
+  display:flex;flex-direction:column;gap:10px;
+}
+.turn-q-label{
+  display:flex;justify-content:space-between;gap:8px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#7f95cf;text-transform:uppercase;
+}
+.turn-q{white-space:pre-wrap;font-size:15px;line-height:1.55;color:#dbe5ff;word-break:break-word}
+.turn-wait{
+  font-family:var(--mono);font-size:13px;color:#fcd34d;
+  border-top:1px dashed rgba(42,55,94,.7);padding-top:10px;
+}
+.turn-a{
+  border-top:1px dashed rgba(68,94,168,.65);padding-top:11px;
+}
+.reply-label{
+  font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7f95cf;
+  font-family:var(--mono);margin-bottom:5px;
+}
+.reply{white-space:pre-wrap;font-size:17px;line-height:1.6;color:#f5f8ff;word-break:break-word}
+.en-block{border-top:1px dashed var(--border);margin-top:11px;padding-top:11px}
+.reply.en{color:#b7c5e8;font-size:15px}
+.reply.en.pending{color:#7f92c2;font-style:italic}
+
+textarea{
+  width:100%;background:#070c1c;border:1px solid var(--border);
+  border-radius:10px;color:#fff;padding:12px 14px;font-size:16px;
+  font-family:inherit;resize:vertical;outline:none;transition:border-color .2s;
+}
+textarea:focus{border-color:#5b82ff}
+.ask-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.ask-hint{font-size:12px;color:var(--dim)}
+button.primary{
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  border:0;color:#fff;padding:11px 22px;border-radius:10px;font-size:15px;font-weight:600;
+  cursor:pointer;transition:transform .12s,opacity .2s;
+}
+button.primary:hover:not(:disabled){transform:translateY(-1px)}
+button.primary:disabled{opacity:.5;cursor:not-allowed}
+
+#status{
+  color:#9fb4ff;font-size:13px;margin-top:12px;min-height:18px;
+  font-family:var(--mono);
+}
+
+code{
+  background:#070c1c;padding:4px 8px;border-radius:6px;font-size:13px;
+  display:inline-block;max-width:100%;overflow-x:auto;color:#bcd0ff;
+}
+footer{color:#5f6f9e;font-size:13px;margin-top:34px;line-height:1.7}
+
+/* Agent Permission Request Modal */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:1000;
+  background:rgba(3,6,15,.76);backdrop-filter:blur(7px);
+  display:none;align-items:center;justify-content:center;padding:18px;
+}
+.modal-backdrop.open{display:flex;animation:fadeIn .18s ease-out}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.perm-modal{
+  width:100%;max-width:500px;
+  background:linear-gradient(180deg,#111a36,#0a1022);
+  border:1px solid #4864b4;
+  border-radius:18px;padding:22px;
+  box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 0 1px rgba(122,75,255,.22);
+  animation:popIn .2s cubic-bezier(.16,1,.3,1);
+}
+@keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.perm-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.perm-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--mono);
+  font-size:11px;letter-spacing:.12em;color:#fcd34d;
+  background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.38);
+  border-radius:999px;padding:4px 10px;
+}
+.perm-timer{font-family:var(--mono);font-size:12px;color:#8fa3d8}
+.perm-title{margin:14px 0 6px;font-size:20px;line-height:1.3;color:#fff}
+.perm-desc{margin:0 0 14px;font-size:14px;color:var(--muted);line-height:1.55}
+.perm-code{
+  background:#060a16;border:1px solid #26355f;border-radius:12px;padding:12px 14px;
+  font-family:var(--mono);font-size:13px;line-height:1.6;
+  color:#d7e3ff;margin-bottom:16px;
+}
+.perm-code-line{display:flex;gap:10px;align-items:baseline}
+.perm-code-k{color:#6f86bf;min-width:64px;flex:0 0 auto}
+.perm-code-v{color:#eaf0ff;word-break:break-word}
+.perm-code-cmd{color:#93c5fd;font-weight:700}
+.perm-actions{display:grid;grid-template-columns:1fr;gap:9px}
+@media(min-width:480px){.perm-actions{grid-template-columns:1fr 1fr 1fr}}
+.perm-btn{
+  border-radius:11px;padding:11px 12px;font-size:14px;font-weight:600;
+  cursor:pointer;border:1px solid transparent;transition:transform .12s,background .15s,border-color .15s;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.perm-btn small{font-size:11px;font-weight:400;opacity:.85}
+.perm-btn:disabled{opacity:.5;cursor:not-allowed}
+.perm-btn:hover:not(:disabled){transform:translateY(-1px)}
+.perm-btn.allow-once{background:linear-gradient(135deg,#3b6cff,#5b54ff);color:#fff;border-color:#6888ff}
+.perm-btn.always-allow{background:rgba(122,75,255,.16);color:#dfd5ff;border-color:rgba(147,108,255,.55)}
+.perm-btn.always-allow:hover:not(:disabled){background:rgba(122,75,255,.28)}
+.perm-btn.deny{background:rgba(248,113,113,.12);color:#fecaca;border-color:rgba(248,113,113,.45)}
+.perm-btn.deny:hover:not(:disabled){background:rgba(248,113,113,.24)}
+.perm-foot{margin-top:12px;font-size:12px;color:#7384b0;text-align:center}
+
+/* Toast */
+.toast-wrap{
+  position:fixed;right:18px;bottom:18px;z-index:1100;
+  display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100vw - 36px));
+}
+.toast{
+  background:#0f1833;border:1px solid #3c528f;color:#ebf1ff;
+  border-radius:12px;padding:11px 14px;font-size:13px;line-height:1.45;
+  box-shadow:0 12px 30px rgba(0,0,0,.45);animation:popIn .18s ease-out;
+}
+.toast.ok{border-color:rgba(52,211,153,.55)}
+.toast.deny{border-color:rgba(248,113,113,.55)}
 </style></head><body><main>
-<span class="badge">FRONTIER MODEL · NOW SERVING</span>
+<div class="top-row">
+  <span class="badge">FRONTIER MODEL · NOW SERVING</span>
+  <span class="live-pill" id="live-pill"><span class="dot pulse" id="pill-dot"></span><span id="pill-text">ONLINE</span></span>
+</div>
 <h1>Carbon-Based-100T™</h1>
 <p class="sub">It can do everything a human can do. Because the model <em>is</em> a human.</p>
 <div class="specs">
-<span>100T synaptic parameters</span><span>86B neurons</span><span>0% GPU</span>
-<span>Latency: carbon-grade</span><span>Billing: cola</span><span>Weights: biologically closed</span>
+  <span>100T synaptic parameters</span><span>86B neurons</span><span>0% GPU</span>
+  <span>Latency: carbon-grade</span><span>Billing: cola</span><span>Weights: biologically closed</span>
 </div>
+
+<section class="status-banner" id="status-banner" aria-live="polite">
+  <div class="status-main">
+    <span class="status-emoji" id="banner-emoji">⚡</span>
+    <div>
+      <div class="status-title" id="banner-title">Online · Ready for carbon inference</div>
+      <div class="status-sub" id="banner-sub">Status synced live from the human operator console</div>
+    </div>
+  </div>
+  <div class="status-meta">
+    <span class="meta-chip" id="queue-chip">queue: 0</span>
+    <span class="meta-chip" id="state-chip">state: online</span>
+  </div>
+  <div class="always-row" id="always-row" style="display:none"></div>
+</section>
+
 <div class="card">
-<textarea id="q" rows="3" placeholder="Ask the model anything…"></textarea>
-<button id="go">Run inference</button>
-<div id="status"></div>
-<div id="out"></div>
+  <div class="session-bar">
+    <span id="visitor-chip">session: …</span>
+    <button type="button" class="ghost-btn" id="new-visitor-btn" title="Start a fresh visitor session ID">New session</button>
+  </div>
+  <div class="thread" id="out"></div>
+  <textarea id="q" rows="3" placeholder="Ask the model anything… (Ctrl+Enter to submit)"></textarea>
+  <div class="ask-actions">
+    <span class="ask-hint">Follow-ups stay in your conversation · Chinese original + faithful EN</span>
+    <button class="primary" id="go">Run inference</button>
+  </div>
+  <div id="status"></div>
 </div>
+
 <div class="card">
-<p style="margin:0 0 8px;color:#aab6d8">Or call the human from your terminal:</p>
-<code>curl -X POST /v1/chat/completions -d '{"model":"carbon-based-100t-instruct","messages":[{"role":"user","content":"hi"}]}'</code>
+  <p style="margin:0 0 8px;color:#aab6d8">Or call the human from your terminal:</p>
+  <code>curl -X POST /v1/chat/completions -d '{"model":"carbon-based-100t-instruct","messages":[{"role":"user","content":"hi"}]}'</code>
 </div>
+
 <footer>Powered by Fly.io Sprites + Sprites Connectors. The gateway dispatches your
-prompt to the model's phone; his original Chinese reply is shown with a faithful
-English translation. No rewriting. Sleep is a feature, not downtime.</footer>
+prompt to the model's console &amp; phone; his original Chinese reply is shown with a faithful
+English translation. No rewriting. Sleep is a feature, not downtime — unless you deny his sleep request.</footer>
+
+<div class="modal-backdrop" id="perm-backdrop" role="dialog" aria-modal="true" aria-labelledby="perm-title">
+  <div class="perm-modal">
+    <div class="perm-head">
+      <span class="perm-tag">⚠ PERMISSION REQUEST · TOOL CALL</span>
+      <span class="perm-timer" id="perm-timer">just now</span>
+    </div>
+    <h2 class="perm-title" id="perm-title">Carbon-Based-100T™ wants to run /睡觉</h2>
+    <p class="perm-desc" id="perm-desc"></p>
+    <div class="perm-code">
+      <div class="perm-code-line"><span class="perm-code-k">command</span><span class="perm-code-v perm-code-cmd" id="perm-cmd"></span></div>
+      <div class="perm-code-line"><span class="perm-code-k">tool</span><span class="perm-code-v" id="perm-tool"></span></div>
+      <div class="perm-code-line"><span class="perm-code-k">effect</span><span class="perm-code-v" id="perm-effect"></span></div>
+      <div class="perm-code-line" id="perm-note-row" style="display:none"><span class="perm-code-k">note</span><span class="perm-code-v" id="perm-note"></span></div>
+    </div>
+    <div class="perm-actions">
+      <button class="perm-btn allow-once" data-decision="allow_once">允许一次<small>Allow once</small></button>
+      <button class="perm-btn always-allow" data-decision="always_allow">始终允许<small>Always allow</small></button>
+      <button class="perm-btn deny" data-decision="deny">拒绝<small>Deny</small></button>
+    </div>
+    <div class="perm-foot">The model cannot take a break until you approve (or it ignores you).</div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
 <script>
-const $=id=>document.getElementById(id);
-$("go").onclick=async()=>{
-  const question=$("q").value.trim(); if(!question)return;
-  $("go").disabled=true; $("out").innerHTML="";
-  $("status").textContent="Routing tensor to carbon weights…";
-  const r=await fetch("/api/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question})});
-  const j=await r.json();
-  if(!r.ok){$("status").textContent=j.error||"error";$("go").disabled=false;return;}
-  const t0=Date.now();
-  const poll=setInterval(async()=>{
-    const s=Math.round((Date.now()-t0)/1000);
-    $("status").textContent=`Model is thinking… ${s}s (carbon latency)`;
-    const jr=await (await fetch("/api/job/"+j.id)).json();
-    if(jr.status==="done"){
-      clearInterval(poll); $("go").disabled=false;
-      $("status").textContent=`Done in ${s}s · billed 0.3 cola`;
-      $("out").innerHTML=`<div class="reply"></div><div class="reply en"></div>`;
-      $("out").children[0].textContent=jr.replyZh;
-      $("out").children[1].textContent=jr.replyEn;
+const $ = id => document.getElementById(id);
+const VISITOR_KEY = "cb100t_visitor_id";
+
+function generateVisitorId() {
+  if (window.crypto?.randomUUID) {
+    return "v_" + crypto.randomUUID().replace(/-/g, "").slice(0, 12);
+  }
+  return "v_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+}
+
+function loadOrCreateVisitorId() {
+  let id = "";
+  try { id = (localStorage.getItem(VISITOR_KEY) || "").trim(); } catch {}
+  if (!/^[a-zA-Z0-9._:-]{4,64}$/.test(id)) {
+    id = generateVisitorId();
+    try { localStorage.setItem(VISITOR_KEY, id); } catch {}
+  }
+  return id;
+}
+
+let visitorId = loadOrCreateVisitorId();
+let currentStatusData = { status: "online", statusText: "Online · Ready for carbon inference", statusEmoji: "⚡", queue: 0 };
+let activePermission = null;
+let seenResultId = null;
+let submittingPermission = false;
+let sessionMessages = [];
+let sessionPollTimer = null;
+let lastThreadFp = "";
+
+function updateVisitorChip() {
+  $("visitor-chip").textContent = `session: ${visitorId}`;
+}
+updateVisitorChip();
+
+function showToast(msg, kind = "") {
+  const el = document.createElement("div");
+  el.className = "toast" + (kind ? " " + kind : "");
+  el.textContent = msg;
+  $("toast-wrap").appendChild(el);
+  setTimeout(() => { el.remove(); }, 4200);
+}
+
+function classifyStatus(key) {
+  if (key === "online") return "online";
+  if (key === "paused") return "paused";
+  if (key === "sleeping" || key === "offwork") return "sleep";
+  return "away";
+}
+
+function renderStatus(data) {
+  currentStatusData = data;
+  const cls = classifyStatus(data.status);
+  const dot = $("pill-dot");
+  dot.className = "dot pulse" + (cls === "online" ? "" : " " + cls);
+  $("pill-text").textContent = (data.status || "online").toUpperCase();
+
+  const banner = $("status-banner");
+  banner.className = "status-banner" + (cls === "online" ? "" : " state-" + cls);
+  $("banner-emoji").textContent = data.statusEmoji || (cls === "online" ? "⚡" : "🧠");
+  $("banner-title").textContent = data.statusText || ("Model status: " + data.status);
+  $("banner-sub").textContent = data.statusNote
+    ? `Model note: “${data.statusNote}”`
+    : (data.status === "online"
+        ? "Human weights online · live inference ready"
+        : `当前状态：${data.statusLabelZh || data.status} · Prompts still enter your conversation queue`);
+
+  $("queue-chip").textContent = `queue: ${data.queue ?? 0}`;
+  $("state-chip").textContent = `state: ${data.status || "online"}`;
+
+  const alwaysRow = $("always-row");
+  const list = Array.isArray(data.alwaysAllowed) ? data.alwaysAllowed : [];
+  if (list.length > 0) {
+    alwaysRow.style.display = "flex";
+    alwaysRow.innerHTML = "";
+    const label = document.createElement("span");
+    label.textContent = "Always allowed:";
+    alwaysRow.appendChild(label);
+    for (const key of list) {
+      const chip = document.createElement("span");
+      chip.className = "always-chip";
+      const txt = document.createElement("span");
+      txt.textContent = key;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.title = "Revoke Always Allow for " + key;
+      btn.textContent = "×";
+      btn.onclick = () => revokeAlwaysAllow(key);
+      chip.appendChild(txt);
+      chip.appendChild(btn);
+      alwaysRow.appendChild(chip);
     }
-  },1500);
+  } else {
+    alwaysRow.style.display = "none";
+    alwaysRow.innerHTML = "";
+  }
+
+  if (data.pendingPermission) {
+    openPermissionModal(data.pendingPermission);
+  } else if (activePermission) {
+    closePermissionModal();
+  }
+
+  const res = data.lastPermissionResult;
+  if (res && res.id && res.id !== seenResultId) {
+    const isInitial = seenResultId === null;
+    seenResultId = res.id;
+    if (!isInitial && res.decision === "auto_allowed") {
+      showToast(`Auto-allowed ${res.command} (Always Allow) → ${res.activeText}`, "ok");
+    }
+  }
+  updateWaitingTickers();
+}
+
+function openPermissionModal(perm) {
+  const isNew = !activePermission || activePermission.id !== perm.id;
+  activePermission = perm;
+  if (isNew) {
+    $("perm-title").textContent = `${perm.emoji || "⚠"} Carbon-Based-100T™ wants to run ${perm.command} (${perm.labelEn})`;
+    $("perm-desc").textContent = `${perm.descriptionZh} ${perm.description}`;
+    $("perm-cmd").textContent = perm.command + (perm.note ? " " + perm.note : "");
+    $("perm-tool").textContent = perm.toolCall;
+    $("perm-effect").textContent = perm.activeText;
+    if (perm.note) {
+      $("perm-note-row").style.display = "flex";
+      $("perm-note").textContent = perm.note;
+    } else {
+      $("perm-note-row").style.display = "none";
+    }
+    setModalButtonsDisabled(false);
+    $("perm-backdrop").classList.add("open");
+  }
+  updatePermTimer();
+}
+
+function closePermissionModal() {
+  activePermission = null;
+  submittingPermission = false;
+  $("perm-backdrop").classList.remove("open");
+}
+
+function setModalButtonsDisabled(disabled) {
+  document.querySelectorAll(".perm-btn").forEach(b => { b.disabled = disabled; });
+}
+
+function updatePermTimer() {
+  if (!activePermission) return;
+  const s = Math.max(0, Math.round((Date.now() - activePermission.requestedAt) / 1000));
+  $("perm-timer").textContent = s <= 1 ? "just now" : `waiting ${s}s`;
+}
+
+async function respondPermission(decision) {
+  if (!activePermission || submittingPermission) return;
+  submittingPermission = true;
+  setModalButtonsDisabled(true);
+  const reqId = activePermission.id;
+  const cmd = activePermission.command;
+  const effect = activePermission.activeText;
+  try {
+    const r = await fetch("/api/permission/respond", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: reqId, decision }),
+    });
+    const j = await r.json();
+    closePermissionModal();
+    if (r.ok) {
+      if (j.result?.id) seenResultId = j.result.id;
+      renderStatus(j);
+      if (decision === "allow_once") {
+        showToast(`允许一次：${cmd} 已生效 — ${effect}`, "ok");
+      } else if (decision === "always_allow") {
+        showToast(`始终允许：${cmd} 已生效，以后同类请求自动通过`, "ok");
+      } else {
+        showToast(`已拒绝 ${cmd} — 模型继续原地干活`, "deny");
+      }
+    } else {
+      showToast(j.error || "Permission request already resolved", "");
+      await pollStatus();
+    }
+  } catch {
+    setModalButtonsDisabled(false);
+    submittingPermission = false;
+    showToast("Network error sending permission decision", "deny");
+  }
+}
+
+async function revokeAlwaysAllow(statusKey) {
+  try {
+    await fetch("/api/permission/revoke", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: statusKey }),
+    });
+    showToast(`Revoked Always Allow for ${statusKey}`, "");
+    await pollStatus();
+  } catch {}
+}
+
+document.querySelectorAll(".perm-btn").forEach(btn => {
+  btn.addEventListener("click", () => respondPermission(btn.dataset.decision));
+});
+
+function formatWaitingText(createdAt) {
+  const s = Math.max(0, Math.round((Date.now() - createdAt) / 1000));
+  const st = currentStatusData.status || "online";
+  if (st === "online") return `Model is thinking… ${s}s (carbon latency)`;
+  return `${currentStatusData.statusEmoji || ""} ${currentStatusData.statusText} · ${s}s queued`.trim();
+}
+
+function renderThread(force = false) {
+  const fp = sessionMessages.map(m => `${m.id}:${m.status}:${m.replyZh || ""}:${m.replyEn || ""}`).join("|");
+  if (!force && fp === lastThreadFp) {
+    updateWaitingTickers();
+    return;
+  }
+  lastThreadFp = fp;
+  const out = $("out");
+  out.innerHTML = "";
+  for (let i = 0; i < sessionMessages.length; i++) {
+    const m = sessionMessages[i];
+    const card = document.createElement("div");
+    card.className = "turn";
+
+    const qHead = document.createElement("div");
+    qHead.className = "turn-q-label";
+    const left = document.createElement("span");
+    left.textContent = `YOU · TURN ${i + 1}`;
+    const right = document.createElement("span");
+    right.textContent = m.status === "done"
+      ? `done in ${Math.max(0, Math.round(((m.answeredAt || Date.now()) - m.createdAt) / 1000))}s · 0.3 cola`
+      : "waiting";
+    qHead.appendChild(left);
+    qHead.appendChild(right);
+
+    const qBody = document.createElement("div");
+    qBody.className = "turn-q";
+    qBody.textContent = m.question;
+
+    card.appendChild(qHead);
+    card.appendChild(qBody);
+
+    if (m.status === "done") {
+      const aWrap = document.createElement("div");
+      aWrap.className = "turn-a";
+
+      const zhLabel = document.createElement("div");
+      zhLabel.className = "reply-label";
+      zhLabel.textContent = "ORIGINAL · 中文原话";
+      const zhEl = document.createElement("div");
+      zhEl.className = "reply";
+      zhEl.textContent = m.replyZh || "";
+
+      const enBlock = document.createElement("div");
+      enBlock.className = "en-block";
+      const enLabel = document.createElement("div");
+      enLabel.className = "reply-label";
+      enLabel.textContent = "FAITHFUL TRANSLATION · 英文直译";
+      const enEl = document.createElement("div");
+      const isPending = m.replyEn === "(translation pending)";
+      enEl.className = "reply en" + (isPending ? " pending" : "");
+      enEl.textContent = m.replyEn || "(translation pending)";
+
+      enBlock.appendChild(enLabel);
+      enBlock.appendChild(enEl);
+      aWrap.appendChild(zhLabel);
+      aWrap.appendChild(zhEl);
+      aWrap.appendChild(enBlock);
+      card.appendChild(aWrap);
+    } else {
+      const waitEl = document.createElement("div");
+      waitEl.className = "turn-wait";
+      waitEl.dataset.waitCreatedAt = String(m.createdAt);
+      waitEl.textContent = formatWaitingText(m.createdAt);
+      card.appendChild(waitEl);
+    }
+    out.appendChild(card);
+  }
+  out.scrollTop = out.scrollHeight;
+
+  const waiting = sessionMessages.filter(m => m.status === "waiting");
+  if (waiting.length > 0) {
+    $("status").textContent = formatWaitingText(waiting[0].createdAt);
+  } else if (sessionMessages.length > 0) {
+    const last = sessionMessages[sessionMessages.length - 1];
+    const sec = Math.max(0, Math.round(((last.answeredAt || Date.now()) - last.createdAt) / 1000));
+    $("status").textContent = `Latest reply done in ${sec}s · billed 0.3 cola`;
+  } else {
+    $("status").textContent = "";
+  }
+}
+
+function updateWaitingTickers() {
+  document.querySelectorAll("[data-wait-created-at]").forEach(el => {
+    const ts = Number(el.dataset.waitCreatedAt);
+    if (ts) el.textContent = formatWaitingText(ts);
+  });
+  const waiting = sessionMessages.filter(m => m.status === "waiting");
+  if (waiting.length > 0) {
+    $("status").textContent = formatWaitingText(waiting[0].createdAt);
+  }
+}
+
+async function pollSession() {
+  try {
+    const r = await fetch("/api/session/" + encodeURIComponent(visitorId), { cache: "no-store" });
+    if (!r.ok) return;
+    const data = await r.json();
+    sessionMessages = Array.isArray(data.messages) ? data.messages : [];
+    renderThread(false);
+    const hasWaiting = sessionMessages.some(m => m.status === "waiting");
+    if (!hasWaiting && sessionPollTimer) {
+      clearInterval(sessionPollTimer);
+      sessionPollTimer = null;
+      pollStatus();
+    }
+  } catch {}
+}
+
+function ensureSessionPolling() {
+  if (!sessionPollTimer) {
+    sessionPollTimer = setInterval(pollSession, 1500);
+  }
+}
+
+async function pollStatus() {
+  try {
+    const r = await fetch("/api/status", { cache: "no-store" });
+    if (!r.ok) return;
+    const data = await r.json();
+    renderStatus(data);
+  } catch {}
+}
+
+async function submitQuestion() {
+  const question = $("q").value.trim();
+  if (!question) return;
+  $("go").disabled = true;
+  $("status").textContent = "Routing tensor to carbon weights…";
+  try {
+    const r = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, visitorId }),
+    });
+    const j = await r.json();
+    if (!r.ok) {
+      $("status").textContent = j.error || "error";
+      $("go").disabled = false;
+      return;
+    }
+    $("q").value = "";
+    $("go").disabled = false;
+    await pollSession();
+    ensureSessionPolling();
+    pollStatus();
+  } catch {
+    $("status").textContent = "Network error contacting gateway";
+    $("go").disabled = false;
+  }
+}
+
+$("go").onclick = submitQuestion;
+$("q").addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    e.preventDefault();
+    if (!$("go").disabled) submitQuestion();
+  }
+});
+
+$("new-visitor-btn").onclick = () => {
+  if (sessionPollTimer) { clearInterval(sessionPollTimer); sessionPollTimer = null; }
+  visitorId = generateVisitorId();
+  try { localStorage.setItem(VISITOR_KEY, visitorId); } catch {}
+  sessionMessages = [];
+  lastThreadFp = "";
+  updateVisitorChip();
+  renderThread(true);
+  showToast(`Started new visitor session: ${visitorId}`, "");
 };
+
+// Initial load
+pollStatus();
+pollSession().then(() => {
+  if (sessionMessages.some(m => m.status === "waiting")) ensureSessionPolling();
+});
+setInterval(pollStatus, 1500);
+setInterval(() => { updatePermTimer(); updateWaitingTickers(); }, 1000);
 </script></main></body></html>

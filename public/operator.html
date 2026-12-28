@@ -1,0 +1,1350 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Carbon-Based-100T™ · Operator Console</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#060913;
+  --bg-glow:#162347;
+  --panel:#0c1326;
+  --panel-2:#101933;
+  --card:#0a1021;
+  --border:#223056;
+  --border-hi:#4764b3;
+  --text:#e9eefc;
+  --muted:#9fb0d8;
+  --dim:#6779a6;
+  --accent:#3b6cff;
+  --accent2:#7a4bff;
+  --ok:#34d399;
+  --warn:#fbbf24;
+  --sleep:#a78bfa;
+  --danger:#f87171;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:radial-gradient(1200px 520px at 50% -15%,var(--bg-glow),var(--bg) 65%);
+  color:var(--text);
+  display:flex;flex-direction:column;
+  overflow-x:hidden;
+}
+
+/* Auth gate */
+.auth-gate{
+  position:fixed;inset:0;z-index:2000;
+  background:radial-gradient(900px 480px at 50% 0%,#1a2850,#050811);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+}
+.auth-gate.hidden{display:none}
+.auth-card{
+  width:100%;max-width:420px;
+  background:rgba(12,19,38,.94);border:1px solid #31447a;border-radius:18px;
+  padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.6);
+}
+.auth-badge{
+  display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+  color:#9fb4ff;border:1px solid #354980;border-radius:999px;padding:4px 10px;
+}
+.auth-card h1{
+  margin:14px 0 6px;font-size:26px;
+  background:linear-gradient(90deg,#fff,#93b9ff);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.auth-card p{margin:0 0 18px;font-size:14px;color:var(--muted);line-height:1.55}
+.auth-card input{
+  width:100%;background:#060a17;border:1px solid var(--border);border-radius:10px;
+  color:#fff;padding:12px 14px;font-size:15px;font-family:var(--mono);outline:none;
+}
+.auth-card input:focus{border-color:#5b82ff}
+.auth-card button{
+  width:100%;margin-top:12px;border:0;border-radius:10px;padding:12px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  color:#fff;font-size:15px;font-weight:600;cursor:pointer;
+}
+.auth-err{margin-top:10px;font-size:13px;color:var(--danger);min-height:18px}
+
+/* Top bar */
+.topbar{
+  flex:0 0 auto;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 16px;
+  background:rgba(9,14,29,.92);border-bottom:1px solid var(--border);
+  backdrop-filter:blur(10px);
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{
+  width:10px;height:10px;border-radius:50%;
+  background:linear-gradient(135deg,#60a5fa,#a78bfa);
+  box-shadow:0 0 12px #5b82ff;
+}
+.brand-title{font-weight:700;font-size:15px;letter-spacing:.02em}
+.brand-tag{
+  font-family:var(--mono);font-size:10px;letter-spacing:.12em;
+  color:#9fb4ff;background:#101a38;border:1px solid #2d3f70;border-radius:6px;padding:2px 7px;
+}
+.top-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.status-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;
+  border:1px solid var(--border);background:#0c142a;
+}
+.s-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.s-dot.away{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.s-dot.sleep{background:var(--sleep);box-shadow:0 0 8px var(--sleep)}
+.s-dot.paused{background:var(--danger);box-shadow:0 0 8px var(--danger)}
+.stat-chip{
+  font-family:var(--mono);font-size:12px;color:var(--muted);
+  background:#0a1022;border:1px solid var(--border);border-radius:8px;padding:4px 9px;
+}
+.stat-chip strong{color:#fff}
+.icon-btn{
+  background:#0d152d;border:1px solid var(--border);color:#cfd9f7;
+  border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;
+  transition:border-color .15s,background .15s;
+}
+.icon-btn:hover{border-color:var(--border-hi);background:#142044}
+.icon-btn.active{border-color:#5f84ff;background:rgba(59,108,255,.22);color:#fff}
+
+/* Status command strip */
+.cmd-strip{
+  flex:0 0 auto;
+  padding:10px 16px;
+  background:rgba(11,17,35,.82);
+  border-bottom:1px solid var(--border);
+  display:flex;flex-direction:column;gap:8px;
+}
+.cmd-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.status-btns{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;max-width:100%}
+.status-btn{
+  flex:0 0 auto;
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 12px;border-radius:10px;
+  border:1px solid var(--border);background:#0b1227;color:#dbe4ff;
+  font-size:13px;font-weight:500;cursor:pointer;
+  transition:all .15s;position:relative;
+}
+.status-btn:hover{border-color:#5373c9;background:#132046;transform:translateY(-1px)}
+.status-btn .cmd-code{font-family:var(--mono);font-size:12px;color:#93b0f5}
+.status-btn.active{border-color:var(--ok);background:rgba(52,211,153,.14);color:#fff}
+.status-btn.active-away{border-color:var(--warn);background:rgba(251,191,36,.15);color:#fff}
+.status-btn.active-sleep{border-color:var(--sleep);background:rgba(167,139,250,.18);color:#fff}
+.status-btn.pending{
+  border-color:var(--warn);
+  box-shadow:0 0 0 2px rgba(251,191,36,.25);
+  animation:pulseBorder 1.5s infinite;
+}
+@keyframes pulseBorder{0%,100%{box-shadow:0 0 0 2px rgba(251,191,36,.32)}50%{box-shadow:0 0 0 4px rgba(251,191,36,.08)}}
+.status-btn .auto-tag{
+  font-size:10px;font-family:var(--mono);
+  background:rgba(122,75,255,.32);color:#e2d7ff;border-radius:4px;padding:1px 4px;
+}
+.status-btn.back-btn{border-color:#2c5e56;background:rgba(16,60,52,.35)}
+.status-btn.back-btn:hover{border-color:var(--ok);background:rgba(52,211,153,.2)}
+
+.cmd-form{display:flex;gap:6px;flex:1 1 240px;max-width:380px}
+.cmd-form input{
+  flex:1;min-width:0;background:#060a17;border:1px solid var(--border);
+  border-radius:9px;color:#fff;padding:7px 11px;font-size:13px;font-family:var(--mono);outline:none;
+}
+.cmd-form input:focus{border-color:#5b82ff}
+.cmd-form button{
+  flex:0 0 auto;border:1px solid #3e589e;background:#16254f;color:#e8eeff;
+  border-radius:9px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;
+}
+.cmd-form button:hover{background:#213775}
+
+/* Permission feedback banner */
+.perm-banner{
+  display:none;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  padding:9px 12px;border-radius:10px;font-size:13px;
+}
+.perm-banner.show{display:flex}
+.perm-banner.pending{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.45);color:#fde68a}
+.perm-banner.ok{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.45);color:#a7f3d0}
+.perm-banner.deny{background:rgba(248,113,113,.13);border:1px solid rgba(248,113,113,.5);color:#fecaca}
+.perm-banner-actions{display:flex;align-items:center;gap:8px}
+.mini-btn{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;
+  border-radius:7px;padding:4px 9px;font-size:12px;cursor:pointer;
+}
+.mini-btn:hover{background:rgba(255,255,255,.16)}
+
+.always-bar{display:none;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--muted)}
+.always-bar.show{display:flex}
+.always-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(122,75,255,.16);border:1px solid rgba(122,75,255,.45);
+  color:#ddd2ff;border-radius:999px;padding:2px 9px;font-size:11px;font-family:var(--mono);
+}
+.always-pill button{background:none;border:0;color:inherit;cursor:pointer;padding:0;font-size:13px;line-height:1}
+
+/* Main console layout */
+.workspace{
+  flex:1 1 auto;min-height:0;
+  display:grid;grid-template-columns:316px 1fr;
+}
+
+/* Sidebar */
+.sidebar{
+  border-right:1px solid var(--border);
+  background:rgba(8,13,27,.86);
+  display:flex;flex-direction:column;min-height:0;
+}
+.sidebar-head{
+  padding:12px 12px 10px;border-bottom:1px solid var(--border);
+  display:flex;flex-direction:column;gap:8px;
+}
+.sidebar-title-row{display:flex;align-items:center;justify-content:space-between}
+.sidebar-title{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:#8fa6df}
+.filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.filter-btn{
+  background:#0b1225;border:1px solid var(--border);color:var(--muted);
+  border-radius:8px;padding:5px 6px;font-size:12px;cursor:pointer;
+}
+.filter-btn.active{background:rgba(59,108,255,.22);border-color:#567cf7;color:#fff;font-weight:600}
+
+.session-list{
+  flex:1 1 auto;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:7px;
+}
+.session-item{
+  border:1px solid var(--border);background:#0b1226;border-radius:12px;
+  padding:10px 11px;cursor:pointer;text-align:left;width:100%;color:inherit;
+  transition:border-color .15s,background .15s;
+}
+.session-item:hover{border-color:#445ea3;background:#101a36}
+.session-item.selected{border-color:#5b82ff;background:#132046;box-shadow:inset 3px 0 0 #5b82ff}
+.session-item.waiting{border-left:3px solid var(--warn)}
+.session-item.selected.waiting{border-left:3px solid #5b82ff}
+.si-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px}
+.si-name{font-size:13px;font-weight:700;color:#eef3ff;display:inline-flex;align-items:center;gap:6px}
+.si-vid{font-family:var(--mono);font-size:10px;color:#7f96ce}
+.src-tag{
+  font-family:var(--mono);font-size:9px;padding:1px 5px;border-radius:4px;
+  border:1px solid #2f4275;background:#080e1f;color:#93b0f5;
+}
+.si-badge{
+  font-size:11px;padding:2px 7px;border-radius:999px;font-weight:600;white-space:nowrap;
+}
+.si-badge.waiting{background:rgba(251,191,36,.15);color:#fcd34d;border:1px solid rgba(251,191,36,.38)}
+.si-badge.done{background:rgba(52,211,153,.14);color:#6ee7b7;border:1px solid rgba(52,211,153,.34)}
+.si-q{
+  font-size:13px;line-height:1.4;color:#d6e1fc;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  word-break:break-word;
+}
+.si-foot{
+  margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:6px;
+  font-family:var(--mono);font-size:11px;color:var(--dim);
+}
+.si-timer.waiting{color:#fbbf24}
+
+/* Permission log in sidebar */
+.log-box{
+  flex:0 0 auto;max-height:190px;border-top:1px solid var(--border);
+  display:flex;flex-direction:column;background:#080d1d;
+}
+.log-head{
+  padding:8px 12px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#849ad1;
+  border-bottom:1px solid rgba(34,48,86,.6);display:flex;justify-content:space-between;align-items:center;
+  cursor:pointer;user-select:none;
+}
+.log-box.collapsed .log-list{display:none}
+.log-list{overflow-y:auto;padding:6px 10px;display:flex;flex-direction:column;gap:5px;font-size:12px}
+.log-item{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  padding:4px 6px;border-radius:6px;background:rgba(16,25,51,.55);
+}
+.log-item.deny{color:#fca5a5}
+.log-item.ok{color:#a7f3d0}
+.log-time{font-family:var(--mono);font-size:10px;color:var(--dim);flex:0 0 auto}
+
+/* Main stage */
+.stage{
+  min-width:0;min-height:0;overflow-y:auto;padding:14px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.stage.grid-mode{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(380px,1fr));
+  align-content:start;
+}
+
+.empty-state{
+  margin:auto;text-align:center;max-width:440px;padding:40px 20px;
+  border:1px dashed var(--border);border-radius:16px;background:rgba(11,18,38,.55);
+}
+.empty-state h2{margin:0 0 8px;font-size:18px;color:#dce5ff}
+.empty-state p{margin:0;font-size:14px;color:var(--muted);line-height:1.6}
+
+/* Agent Session Window (per-visitor conversation) */
+.win{
+  display:flex;flex-direction:column;
+  border:1px solid #2b3c6c;border-radius:16px;
+  background:linear-gradient(180deg,rgba(14,22,45,.94),rgba(9,14,30,.96));
+  box-shadow:0 14px 40px rgba(0,0,0,.35);
+  overflow:hidden;
+  min-height:480px;
+}
+.stage:not(.grid-mode) .win{flex:1 1 auto;min-height:calc(100vh - 220px);max-height:calc(100vh - 180px)}
+.stage.grid-mode .win{height:560px}
+.win.waiting{border-color:#3d569e}
+.win-head{
+  flex:0 0 auto;
+  padding:11px 14px;
+  background:rgba(10,16,35,.92);border-bottom:1px solid var(--border);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+}
+.win-head-left{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.win-dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:0 0 auto}
+.win-dot.waiting{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+.win-title{font-size:14px;font-weight:700;color:#fff}
+.win-vid{font-family:var(--mono);font-size:11px;color:#849bd4}
+.win-head-right{display:flex;align-items:center;gap:8px}
+.win-timer{
+  font-family:var(--mono);font-size:12px;padding:3px 8px;border-radius:7px;
+  background:#070c1b;border:1px solid var(--border);color:#cbd7f8;
+}
+.win-timer.waiting{color:#fcd34d;border-color:rgba(251,191,36,.35)}
+.win-close{
+  background:none;border:1px solid var(--border);color:var(--muted);
+  border-radius:7px;width:26px;height:26px;cursor:pointer;font-size:14px;line-height:1;
+}
+.win-close:hover{color:#fff;border-color:#5a78c9}
+
+.win-thread{
+  flex:1 1 auto;min-height:0;overflow-y:auto;padding:15px;
+  display:flex;flex-direction:column;gap:12px;
+}
+.turn-block{display:flex;flex-direction:column;gap:8px}
+.msg{
+  border-radius:13px;padding:12px 14px;border:1px solid var(--border);
+}
+.msg.user{
+  background:#0a1228;border-color:#2d4075;
+}
+.msg.user.waiting-turn{
+  border-color:rgba(251,191,36,.45);cursor:pointer;
+}
+.msg.user.target-turn{
+  border-color:#688bff;box-shadow:0 0 0 1px rgba(104,139,255,.35);
+}
+.msg.model{
+  background:linear-gradient(135deg,rgba(31,52,112,.38),rgba(48,30,104,.28));
+  border-color:#445ea8;
+  margin-left:14px;
+}
+.msg-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  margin-bottom:6px;font-family:var(--mono);font-size:11px;color:#8ba1db;
+}
+.target-pill{
+  font-size:10px;padding:1px 6px;border-radius:999px;
+  background:rgba(59,108,255,.24);border:1px solid #5f84ff;color:#dbe7ff;
+}
+.wait-pill{
+  font-size:10px;padding:1px 6px;border-radius:999px;
+  background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.4);color:#fde68a;
+}
+.msg-body{white-space:pre-wrap;font-size:15px;line-height:1.6;color:#f3f6ff;word-break:break-word}
+.msg-en{
+  margin-top:10px;padding-top:10px;border-top:1px dashed rgba(139,161,219,.32);
+  white-space:pre-wrap;font-size:13.5px;line-height:1.55;color:#b8c7ed;word-break:break-word;
+}
+.msg-en.pending{color:#8194c4;font-style:italic}
+.pending-pill{
+  display:inline-block;margin-left:6px;font-family:var(--mono);font-size:10px;
+  color:#9fb4ff;background:#091025;border:1px solid #2b3f73;border-radius:5px;padding:1px 6px;
+}
+
+/* Quick replies & composer */
+.win-composer{
+  flex:0 0 auto;
+  border-top:1px solid var(--border);
+  background:rgba(8,13,27,.95);
+  padding:11px 14px;
+  display:flex;flex-direction:column;gap:9px;
+}
+.target-banner{
+  font-size:12px;color:#a8bef2;background:rgba(59,108,255,.12);
+  border:1px solid rgba(91,130,255,.35);border-radius:8px;padding:6px 10px;
+  display:flex;justify-content:space-between;gap:8px;align-items:center;
+}
+.quick-row{display:flex;flex-wrap:wrap;gap:6px}
+.quick-btn{
+  background:#111c3b;border:1px solid #2f437a;color:#d6e2ff;
+  border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;
+  transition:all .14s;
+}
+.quick-btn:hover:not(:disabled){border-color:#688bff;background:#1a2c5e;color:#fff}
+.quick-btn:disabled{opacity:.5;cursor:not-allowed}
+
+.reply-area{
+  width:100%;min-height:70px;max-height:180px;
+  background:#060a17;border:1px solid var(--border);border-radius:11px;
+  color:#fff;padding:10px 12px;font-size:15px;font-family:inherit;line-height:1.5;
+  resize:vertical;outline:none;
+}
+.reply-area:focus{border-color:#5b82ff}
+.composer-foot{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+}
+.composer-hint{font-size:12px;color:var(--dim)}
+.send-btn{
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  border:0;color:#fff;border-radius:10px;padding:9px 18px;
+  font-size:14px;font-weight:600;cursor:pointer;
+}
+.send-btn:disabled{opacity:.5;cursor:not-allowed}
+.done-footer{
+  flex:0 0 auto;
+  padding:11px 14px;border-top:1px solid var(--border);
+  background:rgba(9,16,33,.7);font-size:12px;color:#7dd3b3;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+
+/* Toasts */
+.toasts{
+  position:fixed;right:14px;bottom:14px;z-index:1800;
+  display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100vw - 28px));
+}
+.toast{
+  background:#0f1834;border:1px solid #3c5496;color:#eef3ff;
+  border-radius:11px;padding:10px 13px;font-size:13px;line-height:1.45;
+  box-shadow:0 12px 30px rgba(0,0,0,.5);
+}
+.toast.ok{border-color:rgba(52,211,153,.55)}
+.toast.deny{border-color:rgba(248,113,113,.6);background:#25111b}
+.toast.warn{border-color:rgba(251,191,36,.55)}
+
+/* Mobile responsive */
+@media(max-width:860px){
+  .workspace{display:flex;flex-direction:column;height:auto}
+  .sidebar{border-right:0;border-bottom:1px solid var(--border)}
+  .session-list{
+    flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:8px 10px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .session-item{flex:0 0 228px}
+  .log-box{max-height:130px}
+  .stage{padding:10px}
+  .stage.grid-mode{display:flex;flex-direction:column}
+  .stage:not(.grid-mode) .win{min-height:440px;max-height:none}
+  #view-toggle{display:none}
+  .cmd-form{max-width:none;flex:1 1 100%}
+}
+</style></head><body>
+
+<div class="auth-gate" id="auth-gate">
+  <div class="auth-card">
+    <span class="auth-badge">CARBON-BASED-100T · OPERATOR</span>
+    <h1>模型本尊操作台</h1>
+    <p>请输入 <code>OPERATOR_TOKEN</code> 解锁按访客分组的会话窗口与状态控制面板。未配置环境变量时，请查看服务端启动日志中的临时令牌。</p>
+    <form id="auth-form">
+      <input id="token-input" type="password" autocomplete="current-password" placeholder="粘贴 OPERATOR_TOKEN…">
+      <button type="submit" id="auth-submit">进入操作台</button>
+    </form>
+    <div class="auth-err" id="auth-err"></div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark"></span>
+    <span class="brand-title">Carbon-Based-100T™</span>
+    <span class="brand-tag">OPERATOR CONSOLE</span>
+  </div>
+  <div class="top-controls">
+    <span class="status-pill" id="top-status-pill"><span class="s-dot" id="top-dot"></span><span id="top-status-text">在线干活中</span></span>
+    <span class="stat-chip">待答 <strong id="waiting-count">0</strong></span>
+    <span class="stat-chip" id="env-chip">翻译: pending</span>
+    <button class="icon-btn" id="view-toggle" type="button" title="切换单窗焦点 / 多窗并排">布局: 单窗</button>
+    <button class="icon-btn" id="sound-toggle" type="button" title="新问题提示音">🔔 提示音</button>
+    <button class="icon-btn" id="logout-btn" type="button">退出</button>
+  </div>
+</header>
+
+<section class="cmd-strip">
+  <div class="cmd-row">
+    <div class="status-btns" id="status-btns"></div>
+    <form class="cmd-form" id="cmd-form">
+      <input id="cmd-input" type="text" placeholder="输入状态码，如 /睡觉 困了、/吃饭、/回来干活">
+      <button type="submit">发送指令</button>
+    </form>
+  </div>
+  <div class="perm-banner" id="perm-banner">
+    <span id="perm-banner-text"></span>
+    <div class="perm-banner-actions" id="perm-banner-actions"></div>
+  </div>
+  <div class="always-bar" id="always-bar"></div>
+</section>
+
+<div class="workspace">
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="sidebar-title-row">
+        <span class="sidebar-title">SESSIONS · 访客会话</span>
+        <span class="sidebar-title" id="total-count">0 位访客</span>
+      </div>
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all" type="button">全部</button>
+        <button class="filter-btn" data-filter="waiting" type="button">待答</button>
+        <button class="filter-btn" data-filter="done" type="button">已答</button>
+      </div>
+    </div>
+    <div class="session-list" id="session-list"></div>
+    <div class="log-box" id="log-box">
+      <div class="log-head" id="log-toggle" title="点击展开/收起权限日志">
+        <span>PERMISSION LOG · 权限动态</span>
+        <span id="log-count">0</span>
+      </div>
+      <div class="log-list" id="log-list"></div>
+    </div>
+  </aside>
+
+  <main class="stage" id="stage"></main>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const TOKEN_KEY = "cb100t_operator_token";
+
+let token = "";
+let state = null;
+let filterMode = "all"; // all | waiting | done
+let viewMode = "focus"; // focus | grid
+let selectedVisitorId = null;
+let openVisitorIds = []; // for grid mode (each window = 1 visitor)
+let soundEnabled = true;
+let pollTimer = null;
+let lastStageFingerprint = "";
+let knownWaitingJobIds = new Set();
+let lastSeenResultId = null;
+let initializedData = false;
+const drafts = new Map(); // visitorId -> unsent reply text
+const replyTargetByVisitor = new Map(); // visitorId -> selected waiting jobId (optional override)
+const sendingVisitors = new Set();
+
+function escHtml(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function fmtDuration(ms) {
+  const sec = Math.max(0, Math.floor(ms / 1000));
+  if (sec < 60) return `${sec}s`;
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  if (m < 60) return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  const h = Math.floor(m / 60);
+  return `${h}h${String(m % 60).padStart(2, "0")}m`;
+}
+
+function fmtTime(ts) {
+  if (!ts) return "";
+  const d = new Date(ts);
+  return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}:${String(d.getSeconds()).padStart(2,"0")}`;
+}
+
+function playBeep(freq = 660, dur = 0.11) {
+  if (!soundEnabled) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.06, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + dur);
+  } catch {}
+}
+
+function toast(msg, kind = "") {
+  const el = document.createElement("div");
+  el.className = "toast" + (kind ? " " + kind : "");
+  el.textContent = msg;
+  $("toasts").appendChild(el);
+  setTimeout(() => el.remove(), 4500);
+}
+
+async function api(path, opts = {}) {
+  const headers = { ...(opts.headers || {}), "x-operator-token": token };
+  if (opts.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
+  const res = await fetch(path, { ...opts, headers, cache: "no-store" });
+  if (res.status === 401) {
+    handleUnauthorized();
+    throw new Error("unauthorized");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+function handleUnauthorized() {
+  stopPolling();
+  token = "";
+  localStorage.removeItem(TOKEN_KEY);
+  $("auth-gate").classList.remove("hidden");
+  $("auth-err").textContent = "令牌无效或已过期，请重新输入 OPERATOR_TOKEN。";
+  $("token-input").focus();
+}
+
+function startPolling() {
+  stopPolling();
+  pollTimer = setInterval(() => {
+    refreshState(false);
+  }, 1500);
+}
+
+function stopPolling() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+
+function classifyStatus(key) {
+  if (key === "online") return "online";
+  if (key === "paused") return "paused";
+  if (key === "sleeping" || key === "offwork") return "sleep";
+  return "away";
+}
+
+function isStatusSlashCommand(text) {
+  if (!text || !text.trim().startsWith("/") || !state?.statuses) return false;
+  const cmd = text.trim().split(/\s+/)[0].toLowerCase();
+  for (const s of state.statuses) {
+    if (s.command.toLowerCase() === cmd) return true;
+    if (Array.isArray(s.aliases) && s.aliases.some(a => a.toLowerCase() === cmd)) return true;
+  }
+  return false;
+}
+
+async function refreshState(isInitial = false) {
+  try {
+    const data = await api("/api/operator/state");
+    processStateUpdate(data, isInitial);
+  } catch (e) {
+    if (e.message !== "unauthorized" && isInitial) {
+      $("auth-err").textContent = "连接失败：" + e.message;
+    }
+  }
+}
+
+function processStateUpdate(data, isInitial) {
+  const sessions = Array.isArray(data.sessions) ? data.sessions : [];
+  const allJobs = Array.isArray(data.jobs) ? data.jobs : [];
+  const prevWaiting = new Set(knownWaitingJobIds);
+  const currentWaiting = new Set(allJobs.filter(j => j.status === "waiting").map(j => j.id));
+
+  if (initializedData) {
+    for (const job of allJobs) {
+      if (job.status === "waiting" && !prevWaiting.has(job.id)) {
+        toast(`[${job.visitorLabel || job.visitorId}] 新提问：${job.question.slice(0, 40)}`, "warn");
+        playBeep(740, 0.12);
+        if (viewMode === "grid" && !openVisitorIds.includes(job.visitorId)) {
+          if (openVisitorIds.length < 4) openVisitorIds.push(job.visitorId);
+        }
+        if (!selectedVisitorId) selectedVisitorId = job.visitorId;
+      }
+    }
+  }
+  knownWaitingJobIds = currentWaiting;
+
+  const res = data.lastPermissionResult;
+  if (res && res.id && res.id !== lastSeenResultId) {
+    const first = !initializedData;
+    lastSeenResultId = res.id;
+    if (!first) {
+      if (res.decision === "allow_once") {
+        toast(`✅ 提问者点了「允许一次」：${res.command} 已生效！`, "ok");
+        playBeep(880, 0.14);
+      } else if (res.decision === "always_allow") {
+        toast(`✅ 提问者点了「始终允许」：${res.command} 已生效，后续同类自动通过！`, "ok");
+        playBeep(960, 0.14);
+      } else if (res.decision === "deny") {
+        toast(`❌ 提问者拒绝了 ${res.command}！状态未变，继续干活吧`, "deny");
+        playBeep(300, 0.22);
+      }
+    }
+  }
+
+  state = data;
+  initializedData = true;
+
+  if (!selectedVisitorId || !sessions.some(s => s.visitorId === selectedVisitorId)) {
+    selectedVisitorId = sessions[0]?.visitorId || null;
+  }
+  openVisitorIds = openVisitorIds.filter(vid => sessions.some(s => s.visitorId === vid));
+  if (openVisitorIds.length === 0 && sessions.length > 0) {
+    const waitingVids = sessions.filter(s => s.status === "waiting").slice(0, 4).map(s => s.visitorId);
+    openVisitorIds = waitingVids.length > 0 ? waitingVids : [sessions[0].visitorId];
+  }
+
+  renderHeader();
+  renderStatusBar();
+  renderSidebar();
+  renderStageIfChanged();
+  if (isInitial) $("auth-gate").classList.add("hidden");
+}
+
+function renderHeader() {
+  const cls = classifyStatus(state.status);
+  $("top-dot").className = "s-dot" + (cls === "online" ? "" : " " + cls);
+  $("top-status-text").textContent = `${state.statusEmoji || ""} ${state.statusLabelZh || state.status}`;
+  $("waiting-count").textContent = String(state.queue ?? 0);
+  const trText = state.translationConfigured ? "翻译: 已配置" : "翻译: pending占位";
+  const dcText = state.discordConnected ? "Discord: 已连" : "Discord: 本地";
+  $("env-chip").textContent = `${dcText} · ${trText}`;
+}
+
+function renderStatusBar() {
+  const wrap = $("status-btns");
+  wrap.innerHTML = "";
+  const alwaysSet = new Set(state.alwaysAllowed || []);
+  for (const s of state.statuses) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    const isCurrent = state.status === s.key;
+    const isPending = state.pendingPermission?.status === s.key;
+    let cls = "status-btn";
+    if (s.key === "online") cls += " back-btn";
+    if (isCurrent) {
+      const cat = classifyStatus(s.key);
+      cls += cat === "online" ? " active" : (cat === "sleep" ? " active-sleep" : " active-away");
+    }
+    if (isPending) cls += " pending";
+    btn.className = cls;
+    btn.innerHTML = `<span>${escHtml(s.emoji)}</span><span>${escHtml(s.labelZh)}</span><span class="cmd-code">${escHtml(s.command)}</span>${alwaysSet.has(s.key) ? '<span class="auto-tag" title="提问方已选始终允许">∞</span>' : ""}`;
+    btn.onclick = () => sendStatusCommand({ status: s.key, command: s.command });
+    wrap.appendChild(btn);
+  }
+
+  const banner = $("perm-banner");
+  const bText = $("perm-banner-text");
+  const bActions = $("perm-banner-actions");
+  bActions.innerHTML = "";
+
+  if (state.pendingPermission) {
+    const p = state.pendingPermission;
+    const waitS = Math.max(0, Math.round((Date.now() - p.requestedAt) / 1000));
+    banner.className = "perm-banner show pending";
+    bText.textContent = `⏳ 权限申请中：${p.emoji || ""} ${p.command} (${p.toolCall}) — 等待提问方选择 [允许一次 / 始终允许 / 拒绝] · 已等待 ${waitS}s`;
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "mini-btn";
+    cancelBtn.textContent = "撤回申请";
+    cancelBtn.onclick = cancelPendingPermission;
+    bActions.appendChild(cancelBtn);
+  } else if (state.lastPermissionResult) {
+    const r = state.lastPermissionResult;
+    const ago = fmtTime(r.decidedAt);
+    if (r.decision === "deny") {
+      banner.className = "perm-banner show deny";
+      bText.textContent = `❌ [${ago}] 提问者拒绝了 ${r.command} 申请！状态未改变（当前：${state.statusLabelZh}）。`;
+    } else if (r.decision === "allow_once") {
+      banner.className = "perm-banner show ok";
+      bText.textContent = `✅ [${ago}] 提问者批准了 ${r.command}（允许一次）→ ${r.activeText}`;
+    } else if (r.decision === "always_allow") {
+      banner.className = "perm-banner show ok";
+      bText.textContent = `✅ [${ago}] 提问者批准了 ${r.command}（始终允许）→ 后续同类申请将自动生效`;
+    } else if (r.decision === "auto_allowed") {
+      banner.className = "perm-banner show ok";
+      bText.textContent = `⚡ [${ago}] ${r.command} 已按「始终允许」规则自动生效 → ${r.activeText}`;
+    } else if (r.decision === "applied") {
+      banner.className = "perm-banner show ok";
+      bText.textContent = `⚡ [${ago}] 已执行 ${r.command} → ${r.activeText}`;
+    } else {
+      banner.className = "perm-banner";
+    }
+  } else {
+    banner.className = "perm-banner";
+  }
+
+  const alwaysBar = $("always-bar");
+  const al = state.alwaysAllowed || [];
+  if (al.length > 0) {
+    alwaysBar.className = "always-bar show";
+    alwaysBar.innerHTML = "<span>已始终允许：</span>";
+    for (const k of al) {
+      const meta = state.statuses.find(s => s.key === k);
+      const pill = document.createElement("span");
+      pill.className = "always-pill";
+      pill.innerHTML = `<span>${escHtml((meta?.emoji || "") + " " + (meta?.command || k))}</span>`;
+      const x = document.createElement("button");
+      x.type = "button";
+      x.textContent = "×";
+      x.title = "清除此项始终允许";
+      x.onclick = () => clearAlwaysAllow(k);
+      pill.appendChild(x);
+      alwaysBar.appendChild(pill);
+    }
+    const clearAll = document.createElement("button");
+    clearAll.type = "button";
+    clearAll.className = "mini-btn";
+    clearAll.textContent = "全部清除";
+    clearAll.onclick = () => clearAlwaysAllow("");
+    alwaysBar.appendChild(clearAll);
+  } else {
+    alwaysBar.className = "always-bar";
+    alwaysBar.innerHTML = "";
+  }
+}
+
+function getFilteredSessions() {
+  const sessions = state?.sessions || [];
+  if (filterMode === "waiting") return sessions.filter(s => s.status === "waiting");
+  if (filterMode === "done") return sessions.filter(s => s.status === "done");
+  return sessions;
+}
+
+function renderSidebar() {
+  const allSessions = state?.sessions || [];
+  const sessions = getFilteredSessions();
+  $("total-count").textContent = `${allSessions.length} 位访客`;
+  const list = $("session-list");
+  list.innerHTML = "";
+
+  if (sessions.length === 0) {
+    const empty = document.createElement("div");
+    empty.style.cssText = "padding:20px 10px;text-align:center;font-size:13px;color:var(--dim)";
+    empty.textContent = filterMode === "waiting" ? "暂无待答访客，摸会鱼？" : "还没有访客发起对话";
+    list.appendChild(empty);
+  } else {
+    for (const s of sessions) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isSelected = viewMode === "focus" ? s.visitorId === selectedVisitorId : openVisitorIds.includes(s.visitorId);
+      btn.className = `session-item ${s.status}${isSelected ? " selected" : ""}`;
+      const timerTxt = s.status === "waiting" && s.oldestWaitingAt
+        ? `等待 ${fmtDuration(Date.now() - s.oldestWaitingAt)}`
+        : `共 ${s.totalCount} 轮`;
+      const srcLabel = s.source === "openai-api" ? "API" : "WEB";
+      const badgeTxt = s.waitingCount > 0 ? `待答 ${s.waitingCount}` : "已答";
+      btn.innerHTML = `
+        <div class="si-top">
+          <span class="si-name">${escHtml(s.label)}<span class="src-tag">${srcLabel}</span></span>
+          <span class="si-badge ${s.status}">${escHtml(badgeTxt)}</span>
+        </div>
+        <div class="si-q">${escHtml(s.lastQuestion)}</div>
+        <div class="si-foot">
+          <span class="si-timer ${s.status}" data-visitor-timer="${escHtml(s.visitorId)}" data-mode="short">${escHtml(timerTxt)}</span>
+          <span class="si-vid">${escHtml(s.visitorId.slice(0, 12))} · ${escHtml(fmtTime(s.lastActivityAt))}</span>
+        </div>
+      `;
+      btn.onclick = () => selectVisitor(s.visitorId);
+      list.appendChild(btn);
+    }
+  }
+
+  const hist = state.permissionHistory || [];
+  $("log-count").textContent = String(hist.length);
+  const logList = $("log-list");
+  logList.innerHTML = "";
+  if (hist.length === 0) {
+    const el = document.createElement("div");
+    el.style.cssText = "color:var(--dim);padding:6px 4px;font-size:12px";
+    el.textContent = "暂无状态申请记录";
+    logList.appendChild(el);
+  } else {
+    const labelMap = {
+      allow_once: "允许一次",
+      always_allow: "始终允许",
+      auto_allowed: "自动允许",
+      deny: "已拒绝",
+      applied: "已生效",
+      cancelled: "已撤回",
+      superseded: "已覆盖",
+    };
+    for (const h of hist.slice(0, 12)) {
+      const row = document.createElement("div");
+      const cls = h.decision === "deny" ? "deny" : (["allow_once","always_allow","auto_allowed","applied"].includes(h.decision) ? "ok" : "");
+      row.className = "log-item " + cls;
+      row.innerHTML = `<span>${escHtml(h.emoji || "")} ${escHtml(h.command)} · ${escHtml(labelMap[h.decision] || h.decision)}</span><span class="log-time">${escHtml(fmtTime(h.decidedAt || h.requestedAt))}</span>`;
+      logList.appendChild(row);
+    }
+  }
+}
+
+function selectVisitor(visitorId) {
+  selectedVisitorId = visitorId;
+  if (viewMode === "grid") {
+    if (!openVisitorIds.includes(visitorId)) {
+      openVisitorIds.unshift(visitorId);
+      if (openVisitorIds.length > 4) openVisitorIds.length = 4;
+    }
+  }
+  renderSidebar();
+  renderStage(true);
+}
+
+function closeGridWindow(visitorId) {
+  openVisitorIds = openVisitorIds.filter(id => id !== visitorId);
+  if (selectedVisitorId === visitorId) {
+    selectedVisitorId = openVisitorIds[0] || state.sessions[0]?.visitorId || null;
+  }
+  renderSidebar();
+  renderStage(true);
+}
+
+function getActiveTargetJob(session) {
+  const waitingMsgs = session.messages.filter(m => m.status === "waiting");
+  if (waitingMsgs.length === 0) return null;
+  const preferred = replyTargetByVisitor.get(session.visitorId);
+  const matched = waitingMsgs.find(m => m.id === preferred);
+  return matched || waitingMsgs[0];
+}
+
+function getVisibleSessions() {
+  const sessions = state?.sessions || [];
+  if (!sessions.length) return [];
+  if (viewMode === "grid") {
+    const map = new Map(sessions.map(s => [s.visitorId, s]));
+    const list = openVisitorIds.map(id => map.get(id)).filter(Boolean);
+    return list.length ? list : [sessions[0]];
+  }
+  const found = sessions.find(s => s.visitorId === selectedVisitorId) || sessions[0];
+  return found ? [found] : [];
+}
+
+function computeStageFingerprint(visibleSessions) {
+  return viewMode + "|" + visibleSessions.map(s => {
+    const target = getActiveTargetJob(s);
+    const msgsFp = s.messages.map(m => `${m.id}:${m.status}:${m.replyZh || ""}:${m.replyEn || ""}`).join(",");
+    return `${s.visitorId}:${target?.id || ""}:${sendingVisitors.has(s.visitorId)}:[${msgsFp}]`;
+  }).join("||");
+}
+
+function renderStageIfChanged() {
+  const visible = getVisibleSessions();
+  const fp = computeStageFingerprint(visible);
+  if (fp !== lastStageFingerprint) {
+    renderStage(false, visible, fp);
+  }
+}
+
+function renderStage(force = false, precomputedVisible = null, precomputedFp = null) {
+  const visible = precomputedVisible || getVisibleSessions();
+  const fp = precomputedFp || computeStageFingerprint(visible);
+  if (!force && fp === lastStageFingerprint) return;
+  lastStageFingerprint = fp;
+
+  const activeEl = document.activeElement;
+  const restoreFocus = activeEl?.classList?.contains("reply-area")
+    ? { visitorId: activeEl.dataset.visitorId, start: activeEl.selectionStart, end: activeEl.selectionEnd }
+    : null;
+
+  const stage = $("stage");
+  stage.className = "stage" + (viewMode === "grid" ? " grid-mode" : "");
+  stage.innerHTML = "";
+
+  if (visible.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.innerHTML = `
+      <h2>等待访客发起对话…</h2>
+      <p>每位提问者（按浏览器 <code>visitorId</code> 区分）拥有独立的连续会话窗口，同一人的多次提问会归到同一个窗口里。你也可以随时点上方状态按钮向提问方发起权限申请。</p>
+    `;
+    stage.appendChild(empty);
+    return;
+  }
+
+  for (const session of visible) {
+    const winEl = buildSessionWindow(session);
+    stage.appendChild(winEl);
+    const threadEl = winEl.querySelector(".win-thread");
+    if (threadEl) threadEl.scrollTop = threadEl.scrollHeight;
+  }
+
+  if (restoreFocus?.visitorId) {
+    const target = stage.querySelector(`textarea.reply-area[data-visitor-id="${CSS.escape(restoreFocus.visitorId)}"]`);
+    if (target && !target.disabled) {
+      target.focus();
+      try { target.setSelectionRange(restoreFocus.start, restoreFocus.end); } catch {}
+    }
+  }
+}
+
+function buildSessionWindow(session) {
+  const win = document.createElement("article");
+  win.className = `win ${session.status}`;
+
+  const isWaiting = session.waitingCount > 0;
+  const isSending = sendingVisitors.has(session.visitorId);
+  const targetJob = getActiveTargetJob(session);
+  const srcName = session.source === "openai-api" ? "OpenAI API" : "网页访客";
+  const timerLabel = isWaiting && session.oldestWaitingAt
+    ? `思考时长 ${fmtDuration(Date.now() - session.oldestWaitingAt)}`
+    : `共 ${session.totalCount} 轮`;
+
+  const head = document.createElement("div");
+  head.className = "win-head";
+  head.innerHTML = `
+    <div class="win-head-left">
+      <span class="win-dot ${session.status}"></span>
+      <span class="win-title">${escHtml(session.label)}</span>
+      <span class="win-vid">${escHtml(session.visitorId)}</span>
+      <span class="src-tag">${escHtml(srcName)}</span>
+      <span class="si-badge ${session.status}">${isWaiting ? `${session.waitingCount} 条待答` : "全部已答"}</span>
+    </div>
+    <div class="win-head-right">
+      <span class="win-timer ${session.status}" data-visitor-timer="${escHtml(session.visitorId)}" data-mode="long">${escHtml(timerLabel)}</span>
+    </div>
+  `;
+  if (viewMode === "grid") {
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "win-close";
+    closeBtn.title = "关闭此访客窗口";
+    closeBtn.textContent = "×";
+    closeBtn.onclick = () => closeGridWindow(session.visitorId);
+    head.querySelector(".win-head-right").appendChild(closeBtn);
+  }
+  win.appendChild(head);
+
+  const thread = document.createElement("div");
+  thread.className = "win-thread";
+
+  session.messages.forEach((job, idx) => {
+    const turn = document.createElement("div");
+    turn.className = "turn-block";
+    const isTurnWaiting = job.status === "waiting";
+    const isTarget = targetJob && targetJob.id === job.id;
+
+    const userMsg = document.createElement("div");
+    userMsg.className = "msg user" + (isTurnWaiting ? " waiting-turn" : "") + (isTarget ? " target-turn" : "");
+    if (isTurnWaiting) {
+      userMsg.title = "点击指定回复此条提问";
+      userMsg.onclick = () => {
+        replyTargetByVisitor.set(session.visitorId, job.id);
+        renderStage(true);
+      };
+    }
+
+    const userMeta = document.createElement("div");
+    userMeta.className = "msg-meta";
+    const leftMeta = document.createElement("span");
+    leftMeta.textContent = `${session.label} · 第 ${idx + 1} 轮 (#${job.id.slice(0, 6)})`;
+    const rightMeta = document.createElement("span");
+    rightMeta.style.display = "inline-flex";
+    rightMeta.style.alignItems = "center";
+    rightMeta.style.gap = "6px";
+    if (isTarget && session.waitingCount > 1) {
+      const tp = document.createElement("span");
+      tp.className = "target-pill";
+      tp.textContent = "正在回复此条";
+      rightMeta.appendChild(tp);
+    } else if (isTurnWaiting) {
+      const wp = document.createElement("span");
+      wp.className = "wait-pill";
+      wp.textContent = "待回复";
+      rightMeta.appendChild(wp);
+    }
+    const tsSpan = document.createElement("span");
+    tsSpan.textContent = fmtTime(job.createdAt);
+    rightMeta.appendChild(tsSpan);
+    userMeta.appendChild(leftMeta);
+    userMeta.appendChild(rightMeta);
+
+    const userBody = document.createElement("div");
+    userBody.className = "msg-body";
+    userBody.textContent = job.question;
+    userMsg.appendChild(userMeta);
+    userMsg.appendChild(userBody);
+    turn.appendChild(userMsg);
+
+    if (!isTurnWaiting) {
+      const modelMsg = document.createElement("div");
+      modelMsg.className = "msg model";
+      const lat = fmtDuration((job.answeredAt || Date.now()) - job.createdAt);
+      const via = job.answeredBy === "discord" ? "Discord" : job.answeredBy === "operator" ? "操作台" : "API";
+      const mMeta = document.createElement("div");
+      mMeta.className = "msg-meta";
+      mMeta.innerHTML = `<span>CARBON-BASED-100T · ${escHtml(via)}</span><span>耗时 ${escHtml(lat)} · ${escHtml(fmtTime(job.answeredAt))}</span>`;
+
+      const zhBody = document.createElement("div");
+      zhBody.className = "msg-body";
+      zhBody.textContent = job.replyZh || "";
+
+      const enBody = document.createElement("div");
+      const isPending = job.replyEn === "(translation pending)";
+      enBody.className = "msg-en" + (isPending ? " pending" : "");
+      enBody.textContent = `EN: ${job.replyEn || "(translation pending)"}`;
+      if (isPending) {
+        const badge = document.createElement("span");
+        badge.className = "pending-pill";
+        badge.textContent = "pending占位";
+        enBody.appendChild(badge);
+      }
+
+      modelMsg.appendChild(mMeta);
+      modelMsg.appendChild(zhBody);
+      modelMsg.appendChild(enBody);
+      turn.appendChild(modelMsg);
+    }
+
+    thread.appendChild(turn);
+  });
+  win.appendChild(thread);
+
+  if (isWaiting && targetJob) {
+    const composer = document.createElement("div");
+    composer.className = "win-composer";
+
+    if (session.waitingCount > 1) {
+      const tb = document.createElement("div");
+      tb.className = "target-banner";
+      tb.textContent = `该访客有 ${session.waitingCount} 条待答提问 · 当前回复：#${targetJob.id.slice(0, 6)}「${targetJob.question.slice(0, 26)}${targetJob.question.length > 26 ? "…" : ""}」（点击上方任意待答消息可切换）`;
+      composer.appendChild(tb);
+    }
+
+    const quickRow = document.createElement("div");
+    quickRow.className = "quick-row";
+    for (const qr of (state.quickReplies || [])) {
+      const qb = document.createElement("button");
+      qb.type = "button";
+      qb.className = "quick-btn";
+      qb.disabled = isSending;
+      qb.textContent = qr.label;
+      qb.title = "一键发送：" + qr.text;
+      qb.onclick = () => sendReply(session.visitorId, targetJob.id, qr.text);
+      quickRow.appendChild(qb);
+    }
+    composer.appendChild(quickRow);
+
+    const ta = document.createElement("textarea");
+    ta.className = "reply-area";
+    ta.dataset.visitorId = session.visitorId;
+    ta.placeholder = `回复 ${session.label}… 也可直接输入 /睡觉、/吃饭 等状态指令（Ctrl+Enter 发送）`;
+    ta.value = drafts.get(session.visitorId) || "";
+    ta.disabled = isSending;
+    ta.addEventListener("input", () => drafts.set(session.visitorId, ta.value));
+    ta.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        submitComposer(session.visitorId, targetJob.id, ta.value);
+      }
+    });
+    composer.appendChild(ta);
+
+    const foot = document.createElement("div");
+    foot.className = "composer-foot";
+    const hint = document.createElement("span");
+    hint.className = "composer-hint";
+    hint.textContent = state.translationConfigured
+      ? "发送后自动附带忠实英文直译"
+      : "发送原文中文 + (translation pending) 占位给该访客";
+    const sendBtn = document.createElement("button");
+    sendBtn.type = "button";
+    sendBtn.className = "send-btn";
+    sendBtn.disabled = isSending;
+    sendBtn.textContent = isSending ? "发送中…" : "发送回复";
+    sendBtn.onclick = () => submitComposer(session.visitorId, targetJob.id, ta.value);
+    foot.appendChild(hint);
+    foot.appendChild(sendBtn);
+    composer.appendChild(foot);
+    win.appendChild(composer);
+  } else {
+    const doneFoot = document.createElement("div");
+    doneFoot.className = "done-footer";
+    doneFoot.innerHTML = `<span>✓ 该访客当前所有提问均已回复，对方继续追问将自动出现在此窗口</span><span style="font-family:var(--mono)">${session.totalCount} turns</span>`;
+    win.appendChild(doneFoot);
+  }
+
+  return win;
+}
+
+async function submitComposer(visitorId, jobId, rawText) {
+  const text = (rawText || "").trim();
+  if (!text) return;
+  if (isStatusSlashCommand(text)) {
+    drafts.delete(visitorId);
+    renderStage(true);
+    await sendStatusCommand({ command: text });
+    return;
+  }
+  await sendReply(visitorId, jobId, text);
+}
+
+async function sendReply(visitorId, jobId, text) {
+  const clean = (text || "").trim();
+  if (!clean || sendingVisitors.has(visitorId)) return;
+  sendingVisitors.add(visitorId);
+  renderStage(true);
+  try {
+    await api("/api/operator/reply", {
+      method: "POST",
+      body: JSON.stringify({ id: jobId, visitorId, reply: clean }),
+    });
+    drafts.delete(visitorId);
+    replyTargetByVisitor.delete(visitorId);
+    toast(`已回复 ${state.sessions.find(s => s.visitorId === visitorId)?.label || visitorId}`, "ok");
+    await refreshState(false);
+  } catch (e) {
+    toast("回复失败：" + e.message, "deny");
+  } finally {
+    sendingVisitors.delete(visitorId);
+    renderStage(true);
+  }
+}
+
+async function sendStatusCommand({ status, command, note }) {
+  try {
+    const res = await api("/api/operator/status-command", {
+      method: "POST",
+      body: JSON.stringify({ status, command, note }),
+    });
+    if (res.mode === "pending_permission") {
+      toast(`已向提问方发送权限申请：${res.pendingPermission.command}`, "warn");
+    } else if (res.mode === "auto_allowed") {
+      toast(`已按「始终允许」直接生效：${res.event.command}`, "ok");
+    } else if (res.mode === "applied") {
+      toast(`状态已切换：${res.event.command} → 在线干活中`, "ok");
+    }
+    await refreshState(false);
+  } catch (e) {
+    toast("指令发送失败：" + e.message, "deny");
+  }
+}
+
+async function cancelPendingPermission() {
+  try {
+    await api("/api/operator/permission/cancel", { method: "POST", body: "{}" });
+    toast("已撤回当前权限申请", "");
+    await refreshState(false);
+  } catch (e) {
+    toast("撤回失败：" + e.message, "deny");
+  }
+}
+
+async function clearAlwaysAllow(statusKey) {
+  try {
+    await api("/api/operator/always-allow/clear", {
+      method: "POST",
+      body: JSON.stringify(statusKey ? { status: statusKey } : {}),
+    });
+    toast(statusKey ? `已清除 ${statusKey} 的始终允许` : "已清空所有始终允许规则", "");
+    await refreshState(false);
+  } catch (e) {
+    toast("清除失败：" + e.message, "deny");
+  }
+}
+
+// Live 1s timer updates without touching textarea focus
+setInterval(() => {
+  if (!state?.sessions) return;
+  const byVid = new Map(state.sessions.map(s => [s.visitorId, s]));
+  document.querySelectorAll("[data-visitor-timer]").forEach(el => {
+    const s = byVid.get(el.dataset.visitorTimer);
+    if (!s || s.status !== "waiting" || !s.oldestWaitingAt) return;
+    const dur = fmtDuration(Date.now() - s.oldestWaitingAt);
+    el.textContent = el.dataset.mode === "long" ? `思考时长 ${dur}` : `等待 ${dur}`;
+  });
+  if (state.pendingPermission) {
+    const p = state.pendingPermission;
+    const waitS = Math.max(0, Math.round((Date.now() - p.requestedAt) / 1000));
+    $("perm-banner-text").textContent = `⏳ 权限申请中：${p.emoji || ""} ${p.command} (${p.toolCall}) — 等待提问方选择 [允许一次 / 始终允许 / 拒绝] · 已等待 ${waitS}s`;
+  }
+}, 1000);
+
+// UI event bindings
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    filterMode = btn.dataset.filter;
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b === btn));
+    renderSidebar();
+  });
+});
+
+$("view-toggle").onclick = () => {
+  viewMode = viewMode === "focus" ? "grid" : "focus";
+  $("view-toggle").textContent = viewMode === "grid" ? "布局: 多窗并排" : "布局: 单窗";
+  $("view-toggle").classList.toggle("active", viewMode === "grid");
+  renderSidebar();
+  renderStage(true);
+};
+
+$("sound-toggle").onclick = () => {
+  soundEnabled = !soundEnabled;
+  $("sound-toggle").textContent = soundEnabled ? "🔔 提示音" : "🔕 静音";
+  if (soundEnabled) playBeep(660, 0.08);
+};
+
+$("log-toggle").onclick = () => {
+  $("log-box").classList.toggle("collapsed");
+};
+if (window.innerWidth <= 860) {
+  $("log-box").classList.add("collapsed");
+}
+
+$("logout-btn").onclick = () => {
+  stopPolling();
+  token = "";
+  localStorage.removeItem(TOKEN_KEY);
+  $("auth-err").textContent = "";
+  $("token-input").value = "";
+  $("auth-gate").classList.remove("hidden");
+  $("token-input").focus();
+};
+
+$("cmd-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const val = $("cmd-input").value.trim();
+  if (!val) return;
+  $("cmd-input").value = "";
+  await sendStatusCommand({ command: val });
+});
+
+$("auth-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const val = $("token-input").value.trim();
+  if (!val) {
+    $("auth-err").textContent = "请输入令牌";
+    return;
+  }
+  $("auth-err").textContent = "";
+  token = val;
+  try {
+    await refreshState(true);
+    localStorage.setItem(TOKEN_KEY, token);
+    startPolling();
+  } catch {}
+});
+
+// Boot: check ?token=... or localStorage
+(async function boot() {
+  const params = new URLSearchParams(location.search);
+  const urlToken = params.get("token");
+  if (urlToken) {
+    token = urlToken.trim();
+    localStorage.setItem(TOKEN_KEY, token);
+    params.delete("token");
+    const cleanUrl = location.pathname + (params.toString() ? "?" + params.toString() : "") + location.hash;
+    history.replaceState(null, "", cleanUrl);
+  } else {
+    token = (localStorage.getItem(TOKEN_KEY) || "").trim();
+  }
+
+  if (token) {
+    try {
+      await refreshState(true);
+      startPolling();
+      return;
+    } catch {}
+  }
+  $("auth-gate").classList.remove("hidden");
+  $("token-input").focus();
+})();
+</script>
+</body></html>
